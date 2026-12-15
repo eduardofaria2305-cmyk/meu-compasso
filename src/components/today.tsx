@@ -11,8 +11,7 @@ export function DoseRow({ medId, name, detail, time, scheduledFor, status }: { m
   // Estado local: a confirmação aparece na hora, mesmo com servidor lento,
   // e volta ao valor anterior se o salvamento falhar.
   const [pending, start] = useTransition();
-  const [st, setSt] = useState(status);
-  useEffect(() => setSt(status), [status]);
+  const [st, setSt, revertSt] = useConfirmed(`dose|${medId}|${scheduledFor}`, status);
   const act = (s: "tomado" | "esquecido" | "") => {
     const prev = st;
     setSt(s || "pendente");
@@ -20,7 +19,7 @@ export function DoseRow({ medId, name, detail, time, scheduledFor, status }: { m
       try {
         await logDose(medId, scheduledFor, s);
       } catch {
-        setSt(prev);
+        revertSt(prev);
         alert("Não foi possível salvar. Verifique sua conexão e tente novamente.");
       }
     });
@@ -56,12 +55,38 @@ export function DoseRow({ medId, name, detail, time, scheduledFor, status }: { m
   );
 }
 
+/**
+ * Marcações feitas pela pessoa nesta aba. Se a tela for recriada com dados
+ * antigos (cache do navegador em servidor lento), a marcação recente prevalece
+ * até o servidor confirmá-la ou por até 2 minutos.
+ */
+const recent = new Map<string, { value: string; at: number }>();
+const TTL = 120_000;
+function useConfirmed<T extends string | boolean>(key: string, server: T) {
+  const pick = () => {
+    const r = recent.get(key);
+    if (r && Date.now() - r.at < TTL && String(server) !== r.value) return (typeof server === "boolean" ? r.value === "true" : r.value) as T;
+    recent.delete(key);
+    return server;
+  };
+  const [v, setV] = useState<T>(pick);
+  useEffect(() => setV(pick()), [server]); // eslint-disable-line react-hooks/exhaustive-deps
+  const set = (nv: T) => {
+    recent.set(key, { value: String(nv), at: Date.now() });
+    setV(nv);
+  };
+  const revert = (pv: T) => {
+    recent.delete(key);
+    setV(pv);
+  };
+  return [v, set, revert] as const;
+}
+
 const kindHref: Record<string, string> = { pressao: "/saude/pressao/novo", glicemia: "/saude/glicemia/novo", peso: "/saude/peso/novo" };
 
 export function RoutineRow({ taskId, kind, label, time, day, done, auto }: { taskId: string; kind: string; label: string; time: string; day: string; done: boolean; auto: boolean }) {
   const [pending, start] = useTransition();
-  const [d, setD] = useState(done);
-  useEffect(() => setD(done), [done]);
+  const [d, setD, revertD] = useConfirmed(`rot|${taskId}|${day}|${time}`, done);
   const inner = (
     <>
       <span className={cx("grid size-11 shrink-0 place-items-center rounded-xl", d ? "bg-forest-700 text-white" : "bg-sand text-sage-500")}>
@@ -84,7 +109,7 @@ export function RoutineRow({ taskId, kind, label, time, day, done, auto }: { tas
     );
   return (
     <li>
-      <button disabled={pending} onClick={() => { const prev = d; setD(!d); start(async () => { try { await toggleRoutineCheck(taskId, day, time); } catch { setD(prev); } }); }} className="flex w-full items-center gap-3 py-3 text-left" aria-pressed={d}>
+      <button disabled={pending} onClick={() => { const prev = d; setD(!d); start(async () => { try { await toggleRoutineCheck(taskId, day, time); } catch { revertD(prev); } }); }} className="flex w-full items-center gap-3 py-3 text-left" aria-pressed={d}>
         {inner}
       </button>
     </li>
