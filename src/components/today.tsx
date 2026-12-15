@@ -1,0 +1,81 @@
+"use client";
+/** Linhas interativas da rotina: doses e lembretes. */
+import Link from "next/link";
+import { useOptimistic, useTransition } from "react";
+import { Check, ChevronRight, Circle, Pill, RotateCcw } from "lucide-react";
+import { logDose } from "@/actions/medications";
+import { toggleRoutineCheck } from "@/actions/agenda";
+import { cx } from "./ui";
+
+export function DoseRow({ medId, name, detail, time, scheduledFor, status }: { medId: string; name: string; detail?: string; time: string; scheduledFor: string; status: string }) {
+  const [pending, start] = useTransition();
+  const [st, setSt] = useOptimistic(status);
+  const act = (s: "tomado" | "esquecido" | "") =>
+    start(async () => {
+      setSt(s || "pendente");
+      await logDose(medId, scheduledFor, s);
+    });
+  const done = st === "tomado";
+  const missed = st === "esquecido";
+  return (
+    <li className={cx("flex items-center gap-3 py-3", pending && "opacity-70")}>
+      <span className={cx("grid size-11 shrink-0 place-items-center rounded-xl", done ? "bg-forest-700 text-white" : missed ? "bg-sand text-muted" : "bg-sage-100 text-forest-700")}>
+        {done ? <Check className="size-5" aria-hidden /> : <Pill className="size-5" aria-hidden />}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className={cx("truncate font-semibold", (done || missed) && "text-ink-2")}>{name}</p>
+        <p className="text-[0.9rem] text-muted">
+          {time}
+          {detail && ` · ${detail}`}
+          {done && " · tomado ✓"}
+          {missed && " · dose esquecida"}
+          {st === "atrasado" && <span className="font-semibold text-amber-ink"> · ainda não marcado</span>}
+        </p>
+      </div>
+      {done || missed ? (
+        <button onClick={() => act("")} className="grid size-11 place-items-center rounded-xl text-muted hover:bg-sand" aria-label={`Desfazer marcação de ${name}`}>
+          <RotateCcw className="size-4" />
+        </button>
+      ) : (
+        <div className="flex gap-1.5">
+          <button onClick={() => act("esquecido")} className="min-h-11 rounded-xl px-3 text-[0.85rem] font-semibold text-muted hover:bg-sand">Esqueci</button>
+          <button onClick={() => act("tomado")} className="min-h-11 rounded-xl bg-forest-700 px-4 font-semibold text-white active:scale-95">Tomei</button>
+        </div>
+      )}
+    </li>
+  );
+}
+
+const kindHref: Record<string, string> = { pressao: "/saude/pressao/novo", glicemia: "/saude/glicemia/novo", peso: "/saude/peso/novo" };
+
+export function RoutineRow({ taskId, kind, label, time, day, done, auto }: { taskId: string; kind: string; label: string; time: string; day: string; done: boolean; auto: boolean }) {
+  const [pending, start] = useTransition();
+  const [d, setD] = useOptimistic(done);
+  const inner = (
+    <>
+      <span className={cx("grid size-11 shrink-0 place-items-center rounded-xl", d ? "bg-forest-700 text-white" : "bg-sand text-sage-500")}>
+        {d ? <Check className="size-5" aria-hidden /> : <Circle className="size-5" aria-hidden />}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className={cx("font-semibold", d && "text-ink-2")}>{label}</p>
+        <p className="text-[0.9rem] text-muted">{time}{d ? " · feito ✓" : ""}</p>
+      </div>
+    </>
+  );
+  if (auto)
+    return (
+      <li>
+        <Link href={kindHref[kind] ?? "/"} className="flex items-center gap-3 py-3">
+          {inner}
+          {!d && <span className="inline-flex items-center rounded-xl bg-sage-100 px-3 py-2 text-[0.85rem] font-semibold text-forest-800">Registrar <ChevronRight className="size-4" /></span>}
+        </Link>
+      </li>
+    );
+  return (
+    <li>
+      <button disabled={pending} onClick={() => start(async () => { setD(!d); await toggleRoutineCheck(taskId, day, time); })} className="flex w-full items-center gap-3 py-3 text-left" aria-pressed={d}>
+        {inner}
+      </button>
+    </li>
+  );
+}

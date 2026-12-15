@@ -1,0 +1,251 @@
+// Meu Compasso — modelo de dados
+// Toda tabela de saúde pertence a um usuário (userId) e é apagada em cascata
+// quando a conta é excluída (direito de eliminação — LGPD art. 18, VI).
+// O campo isDemo marca dados de exemplo, que podem ser removidos de uma vez.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String    @id @default(cuid())
+  email            String    @unique
+  passwordHash     String
+  name             String
+  birthDate        DateTime? @db.Date
+  sex              String? // "F" | "M" | null — usado apenas quando relevante
+  heightCm         Float?
+  timezone         String    @default("America/Sao_Paulo")
+  conditions       String[] // diabetes, hipertensao, dislipidemia, obesidade, cardiovascular, outra
+  otherConditions  String?
+  allergies        String?
+  // Módulos que o usuário quer ver no painel
+  trackPressure    Boolean   @default(true)
+  trackGlucose     Boolean   @default(true)
+  trackWeight      Boolean   @default(true)
+  // Consentimento (LGPD art. 11 — dado sensível exige consentimento específico)
+  consentVersion   String
+  consentAt        DateTime
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  sessions          Session[]
+  emergencyContacts EmergencyContact[]
+  pressures         BloodPressure[]
+  glucoses          Glucose[]
+  bodyMeasures      BodyMeasure[]
+  labResults        LabResult[]
+  files             HealthFile[]
+  medications       Medication[]
+  medicationLogs    MedicationLog[]
+  appointments      Appointment[]
+  goals             Goal[]
+  routineTasks      RoutineTask[]
+  routineChecks     RoutineCheck[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique // SHA-256 do token; o token em si só existe no cookie
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  userAgent String?
+
+  @@index([userId])
+}
+
+model EmergencyContact {
+  id       String @id @default(cuid())
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name     String
+  phone    String
+  relation String?
+
+  @@index([userId])
+}
+
+model BloodPressure {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  systolic   Int
+  diastolic  Int
+  heartRate  Int?
+  measuredAt DateTime
+  notes      String?
+  isDemo     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([userId, measuredAt])
+}
+
+model Glucose {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  value      Int // mg/dL
+  context    String // jejum | antes_refeicao | apos_refeicao | ao_deitar | outro
+  measuredAt DateTime
+  notes      String?
+  isDemo     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([userId, measuredAt])
+}
+
+model BodyMeasure {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weightKg   Float?
+  heightCm   Float?
+  waistCm    Float?
+  measuredAt DateTime
+  notes      String?
+  isDemo     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([userId, measuredAt])
+}
+
+model LabResult {
+  id          String      @id @default(cuid())
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  examName    String
+  value       Float? // resultado numérico, quando houver
+  valueText   String? // resultado descritivo (ex.: "Não reagente")
+  unit        String?
+  refMin      Float? // intervalo informado pelo laboratório
+  refMax      Float?
+  refText     String? // referência como escrita no laudo
+  performedAt DateTime    @db.Date
+  laboratory  String?
+  notes       String?
+  fileId      String?
+  file        HealthFile? @relation(fields: [fileId], references: [id], onDelete: SetNull)
+  isDemo      Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+
+  @@index([userId, examName, performedAt])
+}
+
+model HealthFile {
+  id           String      @id @default(cuid())
+  userId       String
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  category     String // exame | laudo | receita | vacina | imagem | outro
+  mimeType     String
+  sizeBytes    Int
+  storageKey   String      @unique
+  documentDate DateTime?   @db.Date
+  notes        String?
+  createdAt    DateTime    @default(now())
+  labResults   LabResult[]
+
+  @@index([userId, createdAt])
+}
+
+model Medication {
+  id          String          @id @default(cuid())
+  userId      String
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  dosage      String? // ex.: "50 mg"
+  form        String? // apresentação: comprimido, cápsula, gotas, injeção…
+  times       String[] // ["08:00","20:00"]
+  frequency   String // diario | dias_semana | se_necessario
+  daysOfWeek  Int[] // 0=domingo … 6=sábado (quando frequency = dias_semana)
+  startDate   DateTime        @db.Date
+  endDate     DateTime?       @db.Date
+  notes       String?
+  status      String          @default("ativo") // ativo | suspenso
+  suspendedAt DateTime?
+  isDemo      Boolean         @default(false)
+  createdAt   DateTime        @default(now())
+  logs        MedicationLog[]
+
+  @@index([userId, status])
+}
+
+model MedicationLog {
+  id           String     @id @default(cuid())
+  userId       String
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  medicationId String
+  medication   Medication @relation(fields: [medicationId], references: [id], onDelete: Cascade)
+  scheduledFor DateTime // dia + horário previsto da dose
+  status       String // tomado | esquecido
+  loggedAt     DateTime   @default(now())
+
+  @@unique([medicationId, scheduledFor])
+  @@index([userId, scheduledFor])
+}
+
+model Appointment {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type         String // consulta | retorno | exame | vacina | procedimento | outro
+  title        String
+  professional String?
+  location     String?
+  scheduledAt  DateTime
+  status       String   @default("agendado") // agendado | realizado | cancelado
+  notes        String?
+  isDemo       Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@index([userId, scheduledAt])
+}
+
+model Goal {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  metric    String // sistolica | diastolica | glicemia_jejum | glicemia_pos | peso | hba1c | ldl | circunferencia
+  targetMin Float?
+  targetMax Float?
+  source    String   @default("pessoal") // pessoal | medico
+  notes     String?
+  createdAt DateTime @default(now())
+
+  @@unique([userId, metric])
+}
+
+model RoutineTask {
+  id         String         @id @default(cuid())
+  userId     String
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind       String // pressao | glicemia | peso | outro
+  label      String
+  times      String[]
+  daysOfWeek Int[] // vazio = todos os dias
+  active     Boolean        @default(true)
+  createdAt  DateTime       @default(now())
+  checks     RoutineCheck[]
+
+  @@index([userId])
+}
+
+model RoutineCheck {
+  id      String      @id @default(cuid())
+  userId  String
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  taskId  String
+  task    RoutineTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  day     String // AAAA-MM-DD no fuso do usuário
+  time    String // HH:mm
+  doneAt  DateTime    @default(now())
+
+  @@unique([taskId, day, time])
+}

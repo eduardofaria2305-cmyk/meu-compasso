@@ -1,0 +1,87 @@
+# Meu Compasso
+
+**Sua saúde, no seu ritmo.** Plataforma web (PWA, mobile-first) de acompanhamento pessoal de saúde: pressão arterial, glicemia, peso e medidas, exames laboratoriais, arquivos de saúde, medicamentos, consultas e vacinas, metas individualizadas e relatório em PDF para o médico.
+
+> Ferramenta de registro e acompanhamento. Não faz diagnósticos, não recomenda medicamentos e não substitui avaliação profissional.
+
+---
+
+## 1. Arquitetura
+
+| Camada | Escolha | Por quê |
+|---|---|---|
+| Framework | **Next.js 16 (App Router) + React 19 + TypeScript** | Um único projeto para interface e servidor; Server Components buscam dados direto do banco (menos JavaScript no celular); Server Actions para salvar com validação no servidor. |
+| Banco | **PostgreSQL + Prisma 6** | Relacional, confiável para dados de saúde, migrações versionadas, tipos gerados. Pode ser hospedado no Brasil. |
+| Autenticação | **Própria**: bcrypt (custo 12) + sessões no banco | Token aleatório de 256 bits em cookie `httpOnly`/`SameSite=Lax`/`Secure`; no banco fica só o SHA-256. Sem dependência de terceiros para dados sensíveis. |
+| Arquivos | Disco local fora de `/public` (`src/lib/storage.ts`) | Entregues só ao dono por rota autenticada; tipo validado pela assinatura binária. Trocar por S3/R2 privado altera só esse arquivo. |
+| Gráficos | **Recharts** | Interativos (tooltip, crosshair), leves, paleta validada para daltonismo. |
+| PDF | **@react-pdf/renderer** no servidor | PDF vetorial real (não “imprimir página”), com gráficos SVG, tabelas paginadas e numeração. |
+| Estilo | **Tailwind CSS 4** com design system em `src/app/globals.css` | Tokens de cor/tipografia num só lugar. |
+| PWA | `manifest.webmanifest` + `public/sw.js` | Instalável; atalhos na tela inicial; página offline. **Dados de saúde nunca ficam em cache** no aparelho. |
+
+### Segurança e LGPD (o que está implementado)
+- Isolamento por usuário: toda consulta/alteração filtra pelo `userId` da sessão (`updateMany/deleteMany where {id, userId}`); ids de outros usuários retornam 404.
+- Consentimento específico e destacado para dados sensíveis (art. 11), com versão e data gravadas.
+- Exportação completa em JSON (portabilidade, art. 18 V) e exclusão definitiva de conta + arquivos (art. 18 VI).
+- Limite de tentativas de login, cabeçalhos de segurança (HSTS, nosniff, frame DENY), troca de senha encerra todas as sessões.
+- Orientações de segurança (`src/lib/safety.ts`) para valores muito fora do comum — sempre orientação, nunca classificação. **Revise os limiares com a equipe clínica.**
+- Políticas em `/privacidade` e `/termos` são modelos: preencha controlador e encarregado e revise juridicamente.
+
+## 2. Estrutura
+
+```
+prisma/schema.prisma        Modelo de dados (todas as tabelas com userId e cascata)
+src/actions/                Server Actions (salvar/editar/excluir) — validação no servidor
+src/lib/                    auth, datas com fuso, períodos, medicamentos/adesão, segurança, PDF, armazenamento, dados de exemplo
+src/components/             Design system (ui, form), navegação, gráficos, formulários de cada módulo
+src/app/(auth)/             Entrar / Criar conta
+src/app/(app)/              Telas autenticadas
+  page.tsx                  Início (painel)
+  saude/{pressao,glicemia,peso}   Diários com gráfico, estatísticas, histórico, editar/excluir
+  registros/                Linha do tempo de tudo
+  exames/ (+arquivos)       Exames com evolução e referência do laudo; Arquivos de saúde
+  medicamentos/ (+historico)   Tratamentos, doses do dia, adesão
+  acompanhamento/           Painel longitudinal + metas
+  agenda/                   Consultas, retornos, exames agendados, vacinas
+  rotina/                   Lembretes de medição e hábitos
+  relatorio/                Relatório PDF para o médico
+  perfil/                   Dados, condições, módulos, contatos, privacidade, exemplos, conta
+src/app/api/                arquivos (download autenticado), relatorio (PDF), exportar (JSON), lembretes
+public/                     manifest, service worker, ícones
+```
+
+## 3. Rodando localmente
+
+Pré-requisitos: Node 20+ e PostgreSQL 14+.
+
+```bash
+cp .env.example .env            # ajuste DATABASE_URL
+npm install
+npx prisma migrate deploy       # cria as tabelas
+npm run build && npm start      # http://localhost:3000
+# ou: npm run dev
+```
+
+Para conhecer o app com dados, crie uma conta e use **“Ver com dados de exemplo”** no Início (ou Perfil → Dados de exemplo). Esses registros aparecem com o selo **Exemplo** e são removidos com um clique, sem tocar nos dados reais.
+
+## 4. Deploy
+
+Qualquer host Node + Postgres (Railway, Render, Fly.io, VPS). Em produção:
+- HTTPS obrigatório (cookies `Secure` e PWA dependem disso).
+- `UPLOAD_DIR` em volume persistente — ou migre `src/lib/storage.ts` para bucket privado com criptografia.
+- Rode `npm run db:deploy` a cada versão.
+- Backups automáticos e criptografados do banco.
+
+## 5. Lembretes e notificações
+
+Hoje: com o app aberto ou instalado em segundo plano (quando o sistema permite), `/api/lembretes` é consultado a cada minuto e a pessoa recebe aviso na tela e notificação do sistema (se autorizada) na hora da dose, da medição planejada e 1 h antes da consulta.
+
+Próximo passo para notificar com o app **totalmente fechado**: Web Push (VAPID) — guardar `PushSubscription` por usuário e um agendador (cron) no servidor que envia as notificações. O service worker já trata o clique na notificação.
+
+## 6. Roadmap sugerido
+1. Web Push com app fechado.
+2. Recuperação de senha por e-mail e verificação de e-mail; MFA opcional.
+3. Criptografia de arquivos em repouso / bucket privado.
+4. Compartilhamento temporário do relatório com o médico (link com expiração e consentimento).
+5. Integração com aparelhos (Bluetooth/Health Connect/Apple Saúde).
+6. Testes automatizados no CI (o roteiro E2E usado na validação cobre cadastro, todos os módulos, PDF, exportação, isolamento entre usuários e exclusão de conta).
