@@ -1,20 +1,30 @@
 "use client";
 /** Linhas interativas da rotina: doses e lembretes. */
 import Link from "next/link";
-import { useOptimistic, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { Check, ChevronRight, Circle, Pill, RotateCcw } from "lucide-react";
 import { logDose } from "@/actions/medications";
 import { toggleRoutineCheck } from "@/actions/agenda";
 import { cx } from "./ui";
 
 export function DoseRow({ medId, name, detail, time, scheduledFor, status }: { medId: string; name: string; detail?: string; time: string; scheduledFor: string; status: string }) {
+  // Estado local: a confirmação aparece na hora, mesmo com servidor lento,
+  // e volta ao valor anterior se o salvamento falhar.
   const [pending, start] = useTransition();
-  const [st, setSt] = useOptimistic(status);
-  const act = (s: "tomado" | "esquecido" | "") =>
+  const [st, setSt] = useState(status);
+  useEffect(() => setSt(status), [status]);
+  const act = (s: "tomado" | "esquecido" | "") => {
+    const prev = st;
+    setSt(s || "pendente");
     start(async () => {
-      setSt(s || "pendente");
-      await logDose(medId, scheduledFor, s);
+      try {
+        await logDose(medId, scheduledFor, s);
+      } catch {
+        setSt(prev);
+        alert("Não foi possível salvar. Verifique sua conexão e tente novamente.");
+      }
     });
+  };
   const done = st === "tomado";
   const missed = st === "esquecido";
   return (
@@ -50,7 +60,8 @@ const kindHref: Record<string, string> = { pressao: "/saude/pressao/novo", glice
 
 export function RoutineRow({ taskId, kind, label, time, day, done, auto }: { taskId: string; kind: string; label: string; time: string; day: string; done: boolean; auto: boolean }) {
   const [pending, start] = useTransition();
-  const [d, setD] = useOptimistic(done);
+  const [d, setD] = useState(done);
+  useEffect(() => setD(done), [done]);
   const inner = (
     <>
       <span className={cx("grid size-11 shrink-0 place-items-center rounded-xl", d ? "bg-forest-700 text-white" : "bg-sand text-sage-500")}>
@@ -73,7 +84,7 @@ export function RoutineRow({ taskId, kind, label, time, day, done, auto }: { tas
     );
   return (
     <li>
-      <button disabled={pending} onClick={() => start(async () => { setD(!d); await toggleRoutineCheck(taskId, day, time); })} className="flex w-full items-center gap-3 py-3 text-left" aria-pressed={d}>
+      <button disabled={pending} onClick={() => { const prev = d; setD(!d); start(async () => { try { await toggleRoutineCheck(taskId, day, time); } catch { setD(prev); } }); }} className="flex w-full items-center gap-3 py-3 text-left" aria-pressed={d}>
         {inner}
       </button>
     </li>

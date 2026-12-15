@@ -5,14 +5,18 @@ const BASE = process.env.BASE_URL || "http://localhost:3000";
 const os = require("os");
 const SHOTS = process.env.SHOTS_DIR || fs.mkdtempSync(require("path").join(os.tmpdir(), "mc-shots-"));
 const errors = [];
+// Em redes com proxy (HTTPS_PROXY), as requisições diretas do teste também passam por ele.
+const PROXY = process.env.HTTPS_PROXY || process.env.https_proxy;
+const proxyOpt = PROXY ? { proxy: { server: PROXY, bypass: "localhost,127.0.0.1" } } : {};
 const log = (...a) => console.log("•", ...a);
 (async () => {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ ...devices["iPhone 13"], locale: "pt-BR", timezoneId: "America/Sao_Paulo" });
+  const ctx = await b.newContext({ ...proxyOpt, ...devices["iPhone 13"], locale: "pt-BR", timezoneId: "America/Sao_Paulo" });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(`pageerror ${page.url()}: ${e.message}`));
   page.on("console", (m) => { if (m.type() === "error") errors.push(`console ${page.url()}: ${m.text()}`); });
   const email = `teste${Date.now()}@exemplo.com`;
+  console.log("conta de teste:", email);
 
   // Cadastro: validação + sucesso
   await page.goto(BASE + "/criar-conta");
@@ -119,6 +123,7 @@ const log = (...a) => console.log("•", ...a);
   await page.getByRole("button", { name: "+ Horário" }).click();
   await page.getByRole("button", { name: "Cadastrar medicamento" }).click();
   await page.waitForURL("**/medicamentos");
+  await page.waitForLoadState("networkidle"); // garante que a página já está interativa
   await page.getByRole("button", { name: "Tomei" }).first().click();
   await page.getByText("tomado ✓").first().waitFor();
   await page.reload();
@@ -188,7 +193,7 @@ const log = (...a) => console.log("•", ...a);
   log("exportação:", exp.status(), "pressões:", json.dados.pressures.length, "senha exposta?", "passwordHash" in json.dados);
 
   // Isolamento entre usuários
-  const ctx2 = await b.newContext();
+  const ctx2 = await b.newContext({ ...proxyOpt });
   const p2 = await ctx2.newPage();
   await p2.goto(BASE + "/criar-conta");
   await p2.fill('input[name="name"]', "Outro");
@@ -208,7 +213,7 @@ const log = (...a) => console.log("•", ...a);
   log("dono baixando o arquivo →", r4.status(), r4.headers()["content-type"]);
 
   // Desktop
-  const dctx = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, locale: "pt-BR", timezoneId: "America/Sao_Paulo", storageState: await ctx.storageState() });
+  const dctx = await b.newContext({ ...proxyOpt, viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, locale: "pt-BR", timezoneId: "America/Sao_Paulo", storageState: await ctx.storageState() });
   const dp = await dctx.newPage();
   dp.on("pageerror", (e) => errors.push(`pageerror desktop: ${e.message}`));
   await dp.goto(BASE + "/"); await dp.screenshot({ path: `${SHOTS}/10-inicio-desktop.png`, fullPage: true });
@@ -222,6 +227,14 @@ const log = (...a) => console.log("•", ...a);
   await page.getByRole("button", { name: "Excluir minha conta e meus dados" }).click();
   await page.waitForURL("**/entrar?conta=excluida");
   log("exclusão de conta ok");
+
+  // Remove também a segunda conta de teste
+  await p2.goto(BASE + "/perfil");
+  await p2.fill('input[name="confirm"]', "EXCLUIR");
+  await p2.locator('form:has(input[name="confirm"]) input[name="password"]').fill("outraSenha123");
+  await p2.getByRole("button", { name: "Excluir minha conta e meus dados" }).click();
+  await p2.waitForURL("**/entrar?conta=excluida");
+  log("contas de teste removidas");
 
   console.log("\nERROS:", errors.length ? errors : "nenhum");
   await b.close();
