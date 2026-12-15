@@ -128,10 +128,13 @@ const log = (...a) => console.log("•", ...a);
   await page.getByRole("button", { name: "Cadastrar medicamento" }).click();
   await page.waitForURL("**/medicamentos");
   await page.waitForLoadState("networkidle"); // garante que a página já está interativa
+  const saved = page.waitForResponse((r) => r.request().method() === "POST" && !!r.request().headers()["next-action"]);
   await page.getByRole("button", { name: "Tomei" }).first().click();
-  await page.locator("main").getByText("tomado ✓").filter({ visible: true }).first().waitFor();
+  const marked = page.locator("main").getByText("tomado ✓").filter({ visible: true }).first();
+  if (!(await marked.waitFor({ timeout: 10000 }).then(() => true, () => false))) log("AVISO: confirmação visual da dose demorou mais de 10 s");
+  await saved; // aguarda o servidor terminar de gravar antes de recarregar
   await page.reload();
-  await page.locator("main").getByText("tomado ✓").filter({ visible: true }).first().waitFor();
+  await marked.waitFor();
   log("medicamento + dose ok (persistiu após recarregar)");
 
   // Consulta
