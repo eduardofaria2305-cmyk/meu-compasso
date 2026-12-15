@@ -4,6 +4,7 @@
  * Não sugere doses, horários nem suspensão.
  */
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { dayKey, parseDateOnly } from "@/lib/dates";
@@ -50,7 +51,8 @@ export async function saveMedication(_: ActionState, fd: FormData): Promise<Acti
     await db.medication.create({ data: { ...data, userId: user.id } });
   }
   revalidatePath("/", "layout");
-  return { ok: true, message: id ? "Tratamento atualizado." : "Medicamento cadastrado!", redirectTo: "/medicamentos" };
+  // Redireciona no servidor: a nova tela chega na mesma resposta, já atualizada.
+  redirect("/medicamentos");
 }
 
 /** Marca uma dose como tomada/esquecida — ou desfaz (status vazio). */

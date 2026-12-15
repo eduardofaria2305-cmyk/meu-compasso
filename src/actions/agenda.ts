@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { fromLocalInput } from "@/lib/dates";
@@ -34,7 +35,8 @@ export async function saveAppointment(_: ActionState, fd: FormData): Promise<Act
     await db.appointment.create({ data: { ...data, userId: user.id } });
   }
   revalidatePath("/", "layout");
-  return { ok: true, message: "Compromisso salvo!", redirectTo: "/agenda" };
+  // Redireciona no servidor: a nova tela chega na mesma resposta, já atualizada.
+  redirect("/agenda");
 }
 
 export async function setAppointmentStatus(id: string, status: "agendado" | "realizado" | "cancelado") {

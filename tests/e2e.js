@@ -5,6 +5,7 @@ const BASE = process.env.BASE_URL || "http://localhost:3000";
 const os = require("os");
 const SHOTS = process.env.SHOTS_DIR || fs.mkdtempSync(require("path").join(os.tmpdir(), "mc-shots-"));
 const errors = [];
+let page; // exposto para a captura de tela em caso de falha
 // Em redes com proxy (HTTPS_PROXY), as requisições diretas do teste também passam por ele.
 const PROXY = process.env.HTTPS_PROXY || process.env.https_proxy;
 const proxyOpt = PROXY ? { proxy: { server: PROXY, bypass: "localhost,127.0.0.1" } } : {};
@@ -12,7 +13,7 @@ const log = (...a) => console.log("•", ...a);
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ ...proxyOpt, ...devices["iPhone 13"], locale: "pt-BR", timezoneId: "America/Sao_Paulo" });
-  const page = await ctx.newPage();
+  page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(`pageerror ${page.url()}: ${e.message}`));
   page.on("console", (m) => { if (m.type() === "error") errors.push(`console ${page.url()}: ${m.text()}`); });
   const email = `teste${Date.now()}@exemplo.com`;
@@ -125,9 +126,9 @@ const log = (...a) => console.log("•", ...a);
   await page.waitForURL("**/medicamentos");
   await page.waitForLoadState("networkidle"); // garante que a página já está interativa
   await page.getByRole("button", { name: "Tomei" }).first().click();
-  await page.getByText("tomado ✓").first().waitFor();
+  await page.locator("main").getByText("tomado ✓").filter({ visible: true }).first().waitFor();
   await page.reload();
-  await page.getByText("tomado ✓").first().waitFor();
+  await page.locator("main").getByText("tomado ✓").filter({ visible: true }).first().waitFor();
   log("medicamento + dose ok (persistiu após recarregar)");
 
   // Consulta
@@ -238,4 +239,5 @@ const log = (...a) => console.log("•", ...a);
 
   console.log("\nERROS:", errors.length ? errors : "nenhum");
   await b.close();
-})().catch((e) => { console.error("FALHOU:", e.message); console.log("ERROS:", errors); process.exit(1); });
+})().catch(async (e) => { console.error("FALHOU:", e.message);
+  if (page) { await page.screenshot({ path: `${SHOTS}/falha.png`, fullPage: true }).catch(() => {}); console.log("tela na falha:", `${SHOTS}/falha.png`, page.url()); } console.log("ERROS:", errors); process.exit(1); });

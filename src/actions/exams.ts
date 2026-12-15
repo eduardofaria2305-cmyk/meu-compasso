@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { parseDateOnly } from "@/lib/dates";
@@ -78,7 +79,8 @@ export async function saveLabResult(_: ActionState, fd: FormData): Promise<Actio
     await db.labResult.create({ data: { ...data, userId: user.id } });
   }
   revalidatePath("/", "layout");
-  return { ok: true, message: id ? "Exame atualizado." : "Resultado salvo!", redirectTo: `/exames/${encodeURIComponent(examName)}` };
+  // Redireciona no servidor: a nova tela chega na mesma resposta, já atualizada.
+  redirect(`/exames/${encodeURIComponent(examName)}`);
 }
 
 export async function deleteLabResult(id: string) {

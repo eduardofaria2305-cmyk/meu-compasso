@@ -28,12 +28,12 @@ export function DoseRow({ medId, name, detail, time, scheduledFor, status }: { m
   const done = st === "tomado";
   const missed = st === "esquecido";
   return (
-    <li className={cx("flex items-center gap-3 py-3", pending && "opacity-70")}>
+    <li className={cx("flex flex-wrap items-center gap-x-3 gap-y-2 py-3", pending && "opacity-70")}>
       <span className={cx("grid size-11 shrink-0 place-items-center rounded-xl", done ? "bg-forest-700 text-white" : missed ? "bg-sand text-muted" : "bg-sage-100 text-forest-700")}>
         {done ? <Check className="size-5" aria-hidden /> : <Pill className="size-5" aria-hidden />}
       </span>
-      <div className="min-w-0 flex-1">
-        <p className={cx("truncate font-semibold", (done || missed) && "text-ink-2")}>{name}</p>
+      <div className="min-w-[9rem] flex-1">
+        <p className={cx("break-words font-semibold", (done || missed) && "text-ink-2")}>{name}</p>
         <p className="text-[0.9rem] text-muted">
           {time}
           {detail && ` · ${detail}`}
@@ -47,7 +47,7 @@ export function DoseRow({ medId, name, detail, time, scheduledFor, status }: { m
           <RotateCcw className="size-4" />
         </button>
       ) : (
-        <div className="flex gap-1.5">
+        <div className="ml-auto flex gap-1.5">
           <button onClick={() => act("esquecido")} className="min-h-11 rounded-xl px-3 text-[0.85rem] font-semibold text-muted hover:bg-sand">Esqueci</button>
           <button onClick={() => act("tomado")} className="min-h-11 rounded-xl bg-forest-700 px-4 font-semibold text-white active:scale-95">Tomei</button>
         </div>
