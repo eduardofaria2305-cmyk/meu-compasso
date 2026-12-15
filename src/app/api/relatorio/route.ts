@@ -12,7 +12,11 @@ export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.redirect(new URL("/entrar", req.url), 303);
   const origin = req.headers.get("origin");
-  if (origin && new URL(origin).host !== new URL(req.url).host) return new NextResponse("Origem inválida", { status: 403 });
+  // Atrás de proxy (Render), req.url traz o endereço interno; o host público vem nos cabeçalhos.
+  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? new URL(req.url).host;
+  let originHost = "";
+  try { originHost = origin ? new URL(origin).host : ""; } catch { /* origem malformada */ }
+  if (origin && originHost !== host) return new NextResponse("Origem inválida", { status: 403 });
 
   const fd = await req.formData();
   const tz = user.timezone;

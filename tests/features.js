@@ -144,10 +144,20 @@ async function noOverflow(p, label) {
   await page.screenshot({ path: `${SHOTS}/f07-semana-claro.png`, fullPage: true });
   log("tema pelo perfil + troca de fuso ok");
 
-  // 7) Relatório PDF (com valores de referência) ainda gera normalmente
-  const pdf = await page.request.post(BASE + "/api/relatorio", { form: { de: "2020-01-01", ate: "2030-01-01", s: "exames" }, headers: { origin: BASE } });
-  if (pdf.status() !== 200) errors.push("relatório: " + pdf.status());
-  log("relatório ok:", (await pdf.body()).length, "bytes");
+  // 7) Relatório PDF pelo botão real (o navegador envia o cabeçalho Origin)
+  await page.goto(BASE + "/relatorio");
+  // O formulário abre em nova aba (target=_blank): o download pode vir da aba nova.
+  const dlPromise = new Promise((resolve) => {
+    page.once("download", resolve);
+    ctx.once("page", (p) => p.once("download", resolve));
+  });
+  await page.getByRole("button", { name: "Baixar PDF" }).click();
+  const dl = await Promise.race([dlPromise, new Promise((_, rej) => setTimeout(() => rej(new Error("download do PDF não ocorreu")), 60000))]);
+  const pdfPath = `${SHOTS}/f08-relatorio.pdf`;
+  await dl.saveAs(pdfPath);
+  const head = fs.readFileSync(pdfPath).subarray(0, 5).toString();
+  if (head !== "%PDF-") errors.push("botão Baixar PDF não gerou PDF: " + head);
+  log("relatório pelo botão ok:", fs.statSync(pdfPath).size, "bytes");
 
   // 8) Recuperação de senha (só onde o log do servidor estiver acessível)
   if (RESET_LOG) {
