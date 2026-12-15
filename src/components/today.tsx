@@ -28,7 +28,7 @@ export function DoseRow({ medId, name, detail, time, scheduledFor, status }: { m
   const missed = st === "esquecido";
   return (
     <li className={cx("flex flex-wrap items-center gap-x-3 gap-y-2 py-3", pending && "opacity-70")}>
-      <span className={cx("grid size-11 shrink-0 place-items-center rounded-xl", done ? "bg-forest-700 text-white" : missed ? "bg-sand text-muted" : "bg-sage-100 text-forest-700")}>
+      <span className={cx("grid size-11 shrink-0 place-items-center rounded-xl", done ? "bg-brand text-on-brand" : missed ? "bg-sand text-muted" : "bg-sage-100 text-forest-700")}>
         {done ? <Check className="size-5" aria-hidden /> : <Pill className="size-5" aria-hidden />}
       </span>
       <div className="min-w-[9rem] flex-1">
@@ -48,7 +48,7 @@ export function DoseRow({ medId, name, detail, time, scheduledFor, status }: { m
       ) : (
         <div className="ml-auto flex gap-1.5">
           <button onClick={() => act("esquecido")} className="min-h-11 rounded-xl px-3 text-[0.85rem] font-semibold text-muted hover:bg-sand">Esqueci</button>
-          <button onClick={() => act("tomado")} className="min-h-11 rounded-xl bg-forest-700 px-4 font-semibold text-white active:scale-95">Tomei</button>
+          <button onClick={() => act("tomado")} className="min-h-11 rounded-xl bg-brand px-4 font-semibold text-on-brand active:scale-95">Tomei</button>
         </div>
       )}
     </li>
@@ -89,7 +89,7 @@ export function RoutineRow({ taskId, kind, label, time, day, done, auto }: { tas
   const [d, setD, revertD] = useConfirmed(`rot|${taskId}|${day}|${time}`, done);
   const inner = (
     <>
-      <span className={cx("grid size-11 shrink-0 place-items-center rounded-xl", d ? "bg-forest-700 text-white" : "bg-sand text-sage-500")}>
+      <span className={cx("grid size-11 shrink-0 place-items-center rounded-xl", d ? "bg-brand text-on-brand" : "bg-sand text-sage-500")}>
         {d ? <Check className="size-5" aria-hidden /> : <Circle className="size-5" aria-hidden />}
       </span>
       <div className="min-w-0 flex-1">

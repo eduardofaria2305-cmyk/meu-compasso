@@ -8,6 +8,24 @@ import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, LabelList, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import { CHART } from "@/lib/constants";
+import { useIsDark } from "./theme";
+
+/** Versões validadas da paleta para o fundo noturno (#1B2320). */
+const DARK: Record<string, string> = {
+  [CHART.green]: "#3FA877", [CHART.amber]: "#C28A2A", [CHART.violet]: "#A88BE0", [CHART.red]: "#E57A66",
+};
+function usePalette() {
+  const dark = useIsDark();
+  return {
+    c: (hex: string) => (dark ? DARK[hex] ?? hex : hex),
+    grid: dark ? "#2A3530" : CHART.grid,
+    axis: dark ? "#94A097" : CHART.axis,
+    band: dark ? "rgba(63,168,119,0.12)" : CHART.band,
+    ring: dark ? "#1B2320" : "#FFFFFF",
+    label: dark ? "#C1CAC4" : "#4d564f",
+    cursor: dark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)",
+  };
+}
 
 export type Series = { key: string; label: string; color: string };
 export type Point = { t: number } & Record<string, number | null>;
@@ -36,6 +54,7 @@ export function TrendChart({
 }: {
   data: Point[]; series: Series[]; unit: string; bands?: Band[]; height?: number; tz?: string; withTime?: boolean; decimals?: number; emptyText?: string;
 }) {
+  const pal = usePalette();
   if (!data.length) return <div className="grid place-items-center rounded-2xl bg-sand/50 text-center text-[0.95rem] text-muted" style={{ height }}>{emptyText}</div>;
   const values = data.flatMap((d) => series.map((s) => d[s.key]).filter((v): v is number => v != null));
   const bandVals = bands.flatMap((b) => [b.min, b.max]).filter((v): v is number => v != null);
@@ -44,6 +63,7 @@ export function TrendChart({
   const pad = Math.max((hi - lo) * 0.15, hi * 0.02, 1);
   const domain = [Math.max(0, Math.floor((lo - pad) * 10 ** decimals) / 10 ** decimals), Math.ceil((hi + pad) * 10 ** decimals) / 10 ** decimals];
   const single = data.length === 1;
+  series = series.map((x) => ({ ...x, color: pal.c(x.color) }));
 
   return (
     <div>
@@ -51,21 +71,21 @@ export function TrendChart({
       <div style={{ height }} role="img" aria-label={`Gráfico de ${series.map((s) => s.label).join(" e ")}, ${data.length} registros`}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
-            <CartesianGrid stroke={CHART.grid} vertical={false} />
+            <CartesianGrid stroke={pal.grid} vertical={false} />
             <XAxis dataKey="t" type="number" scale="time" domain={single ? [data[0].t - 864e5, data[0].t + 864e5] : ["dataMin", "dataMax"]} tickFormatter={(t) => fmtDay(t, tz)} tickLine={false} axisLine={false} minTickGap={28} />
             <YAxis domain={domain} tickLine={false} axisLine={false} width={48} tickFormatter={(v) => nf(v, decimals)} />
             {bands.map((b, i) =>
               b.min != null && b.max != null ? (
-                <ReferenceArea key={i} y1={b.min} y2={b.max} fill={CHART.band} stroke="none" ifOverflow="extendDomain" label={{ value: b.label, position: "insideTopLeft", fill: CHART.axis, fontSize: 11 }} />
+                <ReferenceArea key={i} y1={b.min} y2={b.max} fill={pal.band} stroke="none" ifOverflow="extendDomain" label={{ value: b.label, position: "insideTopLeft", fill: pal.axis, fontSize: 11 }} />
               ) : (
-                <ReferenceLine key={i} y={(b.max ?? b.min)!} stroke={CHART.green} strokeDasharray="5 4" strokeOpacity={0.6} ifOverflow="extendDomain" label={{ value: b.label, position: "insideTopLeft", fill: CHART.axis, fontSize: 11 }} />
+                <ReferenceLine key={i} y={(b.max ?? b.min)!} stroke={pal.c(CHART.green)} strokeDasharray="5 4" strokeOpacity={0.6} ifOverflow="extendDomain" label={{ value: b.label, position: "insideTopLeft", fill: pal.axis, fontSize: 11 }} />
               ),
             )}
             <Tooltip
-              cursor={{ stroke: CHART.axis, strokeDasharray: "3 3" }}
+              cursor={{ stroke: pal.axis, strokeDasharray: "3 3" }}
               content={({ active, payload, label }) =>
                 active && payload?.length ? (
-                  <div className="rounded-xl border border-line bg-white px-3 py-2 text-sm shadow-lg">
+                  <div className="rounded-xl border border-line bg-surface px-3 py-2 text-sm shadow-lg">
                     <p className="mb-1 font-semibold text-ink">{fmtFull(Number(label), tz, withTime)}</p>
                     {payload.map((p) => (
                       <p key={String(p.dataKey)} className="flex items-center gap-2 text-ink-2">
@@ -79,8 +99,8 @@ export function TrendChart({
             />
             {series.map((s) => (
               <Line key={s.key} dataKey={s.key} name={s.label} stroke={s.color} strokeWidth={2} type="monotone" connectNulls isAnimationActive={false}
-                dot={data.length <= 40 ? { r: 4, fill: s.color, stroke: "#fff", strokeWidth: 2 } : false}
-                activeDot={{ r: 6, stroke: "#fff", strokeWidth: 2 }} />
+                dot={data.length <= 40 ? { r: 4, fill: s.color, stroke: pal.ring, strokeWidth: 2 } : false}
+                activeDot={{ r: 6, stroke: pal.ring, strokeWidth: 2 }} />
             ))}
           </LineChart>
         </ResponsiveContainer>
@@ -91,7 +111,9 @@ export function TrendChart({
 
 /** Mini-gráfico para cartões do painel (sem eixos). */
 export function Sparkline({ values, color = CHART.green, height = 40 }: { values: number[]; color?: string; height?: number }) {
+  const pal = usePalette();
   if (values.length < 2) return <div style={{ height }} />;
+  color = pal.c(color);
   const data = values.map((v, i) => ({ i, v }));
   return (
     <div style={{ height }} aria-hidden>
@@ -113,7 +135,9 @@ export function Sparkline({ values, color = CHART.green, height = 40 }: { values
 
 /** Barras horizontais com rótulo de valor (ex.: média de glicemia por momento). */
 export function HBarChart({ data, unit, color = CHART.green }: { data: { label: string; value: number; n: number }[]; unit: string; color?: string }) {
+  const pal = usePalette();
   if (!data.length) return <p className="text-[0.95rem] text-muted">Sem dados suficientes no período.</p>;
+  color = pal.c(color);
   return (
     <div style={{ height: data.length * 52 + 8 }} role="img" aria-label="Comparação de médias">
       <ResponsiveContainer width="100%" height="100%">
@@ -121,10 +145,10 @@ export function HBarChart({ data, unit, color = CHART.green }: { data: { label: 
           <XAxis type="number" hide domain={[0, "dataMax"]} />
           <YAxis type="category" dataKey="label" width={88} tickLine={false} axisLine={false} />
           <Tooltip
-            cursor={{ fill: "rgba(0,0,0,0.03)" }}
+            cursor={{ fill: pal.cursor }}
             content={({ active, payload }) =>
               active && payload?.length ? (
-                <div className="rounded-xl border border-line bg-white px-3 py-2 text-sm shadow-lg">
+                <div className="rounded-xl border border-line bg-surface px-3 py-2 text-sm shadow-lg">
                   <p className="font-semibold">{payload[0].payload.label}</p>
                   <p className="text-ink-2">
                     Média <strong className="text-ink">{nf(Number(payload[0].value), 0)}</strong> {unit} · {payload[0].payload.n} medições
@@ -135,7 +159,7 @@ export function HBarChart({ data, unit, color = CHART.green }: { data: { label: 
           />
           <Bar dataKey="value" radius={[0, 4, 4, 0]} isAnimationActive={false}>
             {data.map((_, i) => <Cell key={i} fill={color} />)}
-            <LabelList dataKey="value" position="right" formatter={(v: unknown) => `${nf(Number(v), 0)} ${unit}`} style={{ fill: "#4d564f", fontSize: 13, fontWeight: 600 }} />
+            <LabelList dataKey="value" position="right" formatter={(v: unknown) => `${nf(Number(v), 0)} ${unit}`} style={{ fill: pal.label, fontSize: 13, fontWeight: 600 }} />
           </Bar>
         </BarChart>
       </ResponsiveContainer>
@@ -145,19 +169,21 @@ export function HBarChart({ data, unit, color = CHART.green }: { data: { label: 
 
 /** Colunas por dia (adesão, frequência de registros). */
 export function DayBars({ data, tz = "America/Sao_Paulo", unit = "", max, height = 160, color = CHART.green, label = "Valor" }: { data: { t: number; v: number }[]; tz?: string; unit?: string; max?: number; height?: number; color?: string; label?: string }) {
+  const pal = usePalette();
   if (!data.length) return null;
+  color = pal.c(color);
   return (
     <div style={{ height }} role="img" aria-label={label}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: -20 }} barCategoryGap={2}>
-          <CartesianGrid stroke={CHART.grid} vertical={false} />
+          <CartesianGrid stroke={pal.grid} vertical={false} />
           <XAxis dataKey="t" tickFormatter={(t) => fmtDay(t, tz)} tickLine={false} axisLine={false} minTickGap={24} />
           <YAxis domain={[0, max ?? "auto"]} tickLine={false} axisLine={false} allowDecimals={false} />
           <Tooltip
-            cursor={{ fill: "rgba(0,0,0,0.04)" }}
+            cursor={{ fill: pal.cursor }}
             content={({ active, payload }) =>
               active && payload?.length ? (
-                <div className="rounded-xl border border-line bg-white px-3 py-2 text-sm shadow-lg">
+                <div className="rounded-xl border border-line bg-surface px-3 py-2 text-sm shadow-lg">
                   <p className="font-semibold">{fmtFull(Number(payload[0].payload.t), tz, false)}</p>
                   <p className="text-ink-2">{label}: <strong className="text-ink">{nf(Number(payload[0].value), 0)}{unit}</strong></p>
                 </div>

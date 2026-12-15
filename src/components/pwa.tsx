@@ -40,7 +40,7 @@ export function InstallCard() {
   };
   return (
     <div className="card fade-in relative mb-6 flex items-start gap-4 bg-sage-50 p-4">
-      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-forest-700 text-white"><Download className="size-5" aria-hidden /></span>
+      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand text-on-brand"><Download className="size-5" aria-hidden /></span>
       <div className="flex-1">
         <p className="font-semibold">Instale o Meu Compasso no seu celular</p>
         {ios ? (
@@ -53,14 +53,14 @@ export function InstallCard() {
                 await evt?.prompt();
                 dismiss();
               }}
-              className="mt-3 rounded-xl bg-forest-700 px-4 py-2 font-semibold text-white"
+              className="mt-3 rounded-xl bg-brand px-4 py-2 font-semibold text-on-brand"
             >
               Instalar agora
             </button>
           </>
         )}
       </div>
-      <button onClick={dismiss} className="grid size-9 place-items-center rounded-full text-muted hover:bg-white" aria-label="Dispensar">
+      <button onClick={dismiss} className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface" aria-label="Dispensar">
         <X className="size-4" />
       </button>
     </div>

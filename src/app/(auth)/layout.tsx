@@ -7,13 +7,13 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
   if (await getCurrentUser()) redirect("/");
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
-      <section className="relative hidden overflow-hidden bg-forest-800 p-12 text-paper lg:flex lg:flex-col lg:justify-between">
+      <section className="relative hidden overflow-hidden bg-deep p-12 text-deep-ink lg:flex lg:flex-col lg:justify-between">
         <Logo />
         <div className="relative z-10 max-w-md">
           <p className="font-display text-5xl leading-[1.05] tracking-tight">Sua saúde,<br />no seu ritmo.</p>
-          <p className="mt-5 text-lg text-sage-200">Pressão, glicemia, peso, exames, medicamentos e consultas — organizados em um espaço só seu, para acompanhar ao longo dos anos.</p>
+          <p className="mt-5 text-lg text-deep-soft">Pressão, glicemia, peso, exames, medicamentos e consultas — organizados em um espaço só seu, para acompanhar ao longo dos anos.</p>
         </div>
-        <p className="relative z-10 text-sm text-sage-300">Seus dados são seus. Protegidos e nunca compartilhados sem sua autorização.</p>
+        <p className="relative z-10 text-sm text-deep-soft">Seus dados são seus. Protegidos e nunca compartilhados sem sua autorização.</p>
         <svg className="absolute -bottom-40 -right-40 size-[36rem] opacity-[0.12]" viewBox="0 0 200 200" aria-hidden>
           <circle cx="100" cy="100" r="96" fill="none" stroke="#C8D8C0" strokeWidth="1" />
           <circle cx="100" cy="100" r="70" fill="none" stroke="#C8D8C0" strokeWidth="1" />

@@ -44,7 +44,7 @@ export default async function AdherencePage({ searchParams }: { searchParams: Pr
                 <div key={m.id} className="px-5 py-4">
                   <div className="mb-2 flex justify-between font-semibold"><span>{m.name}</span><span className="tabular-nums">{pct}%</span></div>
                   <div className="h-2.5 overflow-hidden rounded-full bg-sand" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={m.name}>
-                    <div className="h-full rounded-full bg-forest-600" style={{ width: `${pct}%` }} />
+                    <div className="h-full rounded-full bg-brand" style={{ width: `${pct}%` }} />
                   </div>
                   <p className="mt-1.5 text-[0.85rem] text-muted">{m.taken} de {m.expected} doses</p>
                 </div>

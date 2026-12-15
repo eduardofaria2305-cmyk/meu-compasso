@@ -2,7 +2,7 @@
   "name": "meu-compasso",
   "version": "0.1.0",
   "private": true,
-  "description": "Meu Compasso \u2014 plataforma de acompanhamento pessoal de sa\u00fade (PWA)",
+  "description": "Meu Compasso — plataforma de acompanhamento pessoal de saúde (PWA)",
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
@@ -11,7 +11,8 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
-    "test:e2e": "node tests/e2e.js"
+    "test:e2e": "node tests/e2e.js",
+    "test:features": "node tests/features.js"
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",

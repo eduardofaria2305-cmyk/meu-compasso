@@ -32,9 +32,103 @@
   --color-clay-soft: #fbe9e4;
   --color-clay: #b4472f;
   --color-clay-ink: #8c3220;
+  --color-violet-soft: #efe9f7;
+  --color-violet-ink: #5a3f8a;
+
+  /* Tokens semânticos (mudam com o tema) */
+  --color-surface: #ffffff;     /* cartões, campos */
+  --color-brand: #2f5640;       /* botões principais */
+  --color-brand-hover: #234231;
+  --color-on-brand: #ffffff;
+  --color-deep: #234231;        /* painéis verde-escuros */
+  --color-deep-ink: #faf8f3;
+  --color-deep-soft: #c8d8c0;
+  --color-chart-grid: #ece7dc;
 
   --radius-xl2: 1.25rem;
   --shadow-card: 0 1px 2px rgba(31, 42, 36, 0.04), 0 4px 16px -6px rgba(31, 42, 36, 0.08);
+}
+
+/* ==========================================================
+   Modo noturno — tons profundos de verde, sem preto puro,
+   contraste confortável (texto ~14:1, auxiliar ~6:1).
+   ========================================================== */
+@layer base {
+  :root[data-theme="dark"] { color-scheme: dark; }
+  :root[data-theme="light"] { color-scheme: light; }
+}
+:root[data-theme="dark"] {
+  --color-paper: #121815;
+  --color-surface: #1b2320;
+  --color-sand: #202a25;
+  --color-sand-2: #2a3530;
+  --color-line: #2f3a34;
+  --color-ink: #e8ede9;
+  --color-ink-2: #c1cac4;
+  --color-muted: #94a097;
+  --color-sage-50: #1f2c25;
+  --color-sage-100: #24352b;
+  --color-sage-200: #2c4235;
+  --color-sage-300: #3a5546;
+  --color-sage-400: #6f9a7d;
+  --color-sage-500: #8fb89b;
+  --color-forest-600: #7fcf9f;
+  --color-forest-700: #8fd6aa;
+  --color-forest-800: #a5e0bb;
+  --color-forest-900: #c0ead0;
+  --color-amber-soft: #3a2f1a;
+  --color-amber-ink: #e6b66a;
+  --color-clay-soft: #3d221d;
+  --color-clay: #e57a66;
+  --color-clay-ink: #f0a393;
+  --color-violet-soft: #2e2640;
+  --color-violet-ink: #c9b6f0;
+  --color-brand: #7cc79a;
+  --color-brand-hover: #95d4ad;
+  --color-on-brand: #0f1a14;
+  --color-deep: #1d3a2b;
+  --color-deep-ink: #eef3ef;
+  --color-deep-soft: #b5cdb9;
+  --color-chart-grid: #2a3530;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px -6px rgba(0, 0, 0, 0.4);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    color-scheme: dark;
+    --color-paper: #121815;
+    --color-surface: #1b2320;
+    --color-sand: #202a25;
+    --color-sand-2: #2a3530;
+    --color-line: #2f3a34;
+    --color-ink: #e8ede9;
+    --color-ink-2: #c1cac4;
+    --color-muted: #94a097;
+    --color-sage-50: #1f2c25;
+    --color-sage-100: #24352b;
+    --color-sage-200: #2c4235;
+    --color-sage-300: #3a5546;
+    --color-sage-400: #6f9a7d;
+    --color-sage-500: #8fb89b;
+    --color-forest-600: #7fcf9f;
+    --color-forest-700: #8fd6aa;
+    --color-forest-800: #a5e0bb;
+    --color-forest-900: #c0ead0;
+    --color-amber-soft: #3a2f1a;
+    --color-amber-ink: #e6b66a;
+    --color-clay-soft: #3d221d;
+    --color-clay: #e57a66;
+    --color-clay-ink: #f0a393;
+    --color-violet-soft: #2e2640;
+    --color-violet-ink: #c9b6f0;
+    --color-brand: #7cc79a;
+    --color-brand-hover: #95d4ad;
+    --color-on-brand: #0f1a14;
+    --color-deep: #1d3a2b;
+    --color-deep-ink: #eef3ef;
+    --color-deep-soft: #b5cdb9;
+    --color-chart-grid: #2a3530;
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px -6px rgba(0, 0, 0, 0.4);
+  }
 }
 
 @layer base {
@@ -48,6 +142,10 @@
   }
   h1, h2, h3 {
     @apply text-ink;
+  }
+  .chip:has(:focus-visible) {
+    outline: 3px solid var(--color-sage-400);
+    outline-offset: 2px;
   }
   :focus-visible {
     outline: 3px solid var(--color-sage-400);
@@ -69,10 +167,10 @@
 
 @layer components {
   .card {
-    @apply rounded-[var(--radius-xl2)] border border-line bg-white shadow-[var(--shadow-card)];
+    @apply rounded-[var(--radius-xl2)] border border-line bg-surface shadow-[var(--shadow-card)];
   }
   .input {
-    @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-[1.05rem] text-ink placeholder:text-muted/70
+    @apply w-full rounded-xl border border-line bg-surface px-4 py-3 text-[1.05rem] text-ink placeholder:text-muted/70
       transition focus:border-sage-400 focus:ring-4 focus:ring-sage-100 focus:outline-none
       aria-[invalid=true]:border-clay aria-[invalid=true]:ring-clay-soft;
   }
@@ -83,8 +181,8 @@
     @apply mb-1.5 block text-[0.95rem] font-semibold text-ink-2;
   }
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-[0.95rem] font-medium text-ink-2 transition
-      hover:border-sage-300 has-[:checked]:border-forest-700 has-[:checked]:bg-forest-700 has-[:checked]:text-white;
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2 text-[0.95rem] font-medium text-ink-2 transition
+      hover:border-sage-300 has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-on-brand;
   }
   .fade-in {
     animation: fadeIn 0.25s ease-out;
@@ -97,9 +195,22 @@
 }
 
 /* Recharts — tooltips e eixos no tom do app */
-.recharts-cartesian-axis-tick-value { font-size: 12px; fill: #737a73; }
+.recharts-cartesian-axis-tick-value { font-size: 12px; fill: var(--color-muted); }
 .recharts-tooltip-wrapper { outline: none; }
 
 @media print {
   .no-print { display: none !important; }
 }
+
+/* Bússola do Autocuidado — entrada suave das pétalas e giro da agulha */
+.compass-petal { animation: petalGrow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.compass-needle { transform: rotate(var(--needle)); animation: needleSwing 1.6s cubic-bezier(0.3, 1.4, 0.4, 1) both; }
+.compass-bar { animation: barGrow 0.9s ease-out both; transform-origin: left; }
+@keyframes petalGrow { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes needleSwing {
+  0% { transform: rotate(calc(var(--needle) - 200deg)); }
+  60% { transform: rotate(calc(var(--needle) + 14deg)); }
+  80% { transform: rotate(calc(var(--needle) - 6deg)); }
+  100% { transform: rotate(var(--needle)); }
+}
+@keyframes barGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }

@@ -9,6 +9,7 @@ import { Card, PageHeader, SectionTitle, btnClass } from "@/components/ui";
 import { ConditionsForm, DeleteAccountForm, EmergencyContactForm, PasswordForm, ProfileForm } from "@/components/profile-forms";
 import { ActionButton } from "@/components/buttons";
 import { ReminderSettings } from "@/components/reminders";
+import { ThemePicker } from "@/components/theme";
 
 export const metadata = { title: "Meu perfil" };
 
@@ -25,7 +26,7 @@ export default async function ProfilePage() {
 
       <Card className="p-5 sm:p-6">
         <h2 className="mb-4 text-lg font-bold">Dados pessoais</h2>
-        <ProfileForm p={{ name: user.name, birthDate: user.birthDate ? dateOnlyKey(user.birthDate) : "", sex: user.sex, heightCm: user.heightCm, allergies: user.allergies }} />
+        <ProfileForm p={{ name: user.name, birthDate: user.birthDate ? dateOnlyKey(user.birthDate) : "", sex: user.sex, heightCm: user.heightCm, allergies: user.allergies, timezone: user.timezone }} />
       </Card>
 
       <section id="modulos" className="mt-8 scroll-mt-6">
@@ -51,6 +52,14 @@ export default async function ProfilePage() {
         )}
         <EmergencyContactForm />
       </Card>
+
+      <section id="aparencia" className="mt-8 scroll-mt-6">
+        <SectionTitle>Aparência</SectionTitle>
+        <Card className="p-5">
+          <p className="mb-4 text-[0.95rem] text-ink-2">O modo noturno usa tons de verde profundo, sem preto puro, para descansar a vista à noite. No automático, o app segue o ajuste do seu celular ou computador.</p>
+          <ThemePicker />
+        </Card>
+      </section>
 
       <SectionTitle>Lembretes e notificações</SectionTitle>
       <Card className="p-5 sm:p-6">

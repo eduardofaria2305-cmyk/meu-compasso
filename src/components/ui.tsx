@@ -8,11 +8,11 @@ export function cx(...c: (string | false | null | undefined)[]) {
 }
 
 const btn = {
-  primary: "bg-forest-700 text-white hover:bg-forest-800 shadow-sm",
+  primary: "bg-brand text-on-brand hover:bg-brand-hover shadow-sm",
   secondary: "bg-sage-100 text-forest-800 hover:bg-sage-200",
   ghost: "text-forest-700 hover:bg-sage-50",
-  outline: "border border-line bg-white text-ink hover:border-sage-300",
-  danger: "bg-clay-soft text-clay-ink hover:bg-[#f6d9d1]",
+  outline: "border border-line bg-surface text-ink hover:border-sage-300",
+  danger: "bg-clay-soft text-clay-ink hover:bg-clay-soft/70",
 };
 export type BtnVariant = keyof typeof btn;
 export const btnClass = (v: BtnVariant = "primary", size: "md" | "lg" | "sm" = "md") =>

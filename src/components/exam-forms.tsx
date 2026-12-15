@@ -79,7 +79,7 @@ export function FilePicker({ name }: { name: string }) {
   const [file, setFile] = useState<string | null>(null);
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <label className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-sage-300 bg-white px-4 font-semibold text-forest-700 hover:bg-sage-50">
+      <label className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-sage-300 bg-surface px-4 font-semibold text-forest-700 hover:bg-sage-50">
         <Camera className="size-5" aria-hidden /> Foto ou arquivo
         <input type="file" name={name} accept="application/pdf,image/jpeg,image/png,image/webp,image/heic" className="sr-only" onChange={(e) => setFile(e.target.files?.[0]?.name ?? null)} />
       </label>

@@ -52,8 +52,8 @@ export default async function PressurePage({ searchParams }: { searchParams: Pro
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-bold">Evolução</h2>
           <div className="flex rounded-xl bg-sand p-1 text-[0.85rem] font-semibold">
-            <Link href={qs({})} scroll={false} className={cx("rounded-lg px-3 py-1.5", view === "junto" ? "bg-white shadow-sm" : "text-muted")}>Juntas</Link>
-            <Link href={qs({ ver: "separado" })} scroll={false} className={cx("rounded-lg px-3 py-1.5", view === "separado" ? "bg-white shadow-sm" : "text-muted")}>Separadas</Link>
+            <Link href={qs({})} scroll={false} className={cx("rounded-lg px-3 py-1.5", view === "junto" ? "bg-surface shadow-sm" : "text-muted")}>Juntas</Link>
+            <Link href={qs({ ver: "separado" })} scroll={false} className={cx("rounded-lg px-3 py-1.5", view === "separado" ? "bg-surface shadow-sm" : "text-muted")}>Separadas</Link>
           </div>
         </div>
         {view === "junto" ? (

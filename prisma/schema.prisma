@@ -35,6 +35,7 @@ model User {
   updatedAt        DateTime  @updatedAt
 
   sessions          Session[]
+  passwordResets    PasswordReset[]
   emergencyContacts EmergencyContact[]
   pressures         BloodPressure[]
   glucoses          Glucose[]
@@ -255,4 +256,17 @@ model StoredBlob {
   key       String   @id
   data      Bytes
   createdAt DateTime @default(now())
+}
+
+/// Pedido de redefinição de senha: guarda só o hash do token (uso único, 1 hora).
+model PasswordReset {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
 }

@@ -4,7 +4,7 @@
  * <ActionForm> liga o formulário a uma Server Action, mostra erros por campo,
  * mensagem de sucesso, orientação de segurança e redireciona quando pedido.
  */
-import { createContext, useActionState, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, startTransition, useActionState, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, CheckCircle2, Loader2, Phone } from "lucide-react";
@@ -12,6 +12,7 @@ import type { ActionState } from "@/lib/forms";
 import { btnClass, cx, type BtnVariant } from "./ui";
 
 const Ctx = createContext<ActionState>({});
+const PendingCtx = createContext(false);
 export const useFormState = () => useContext(Ctx);
 
 export function ActionForm({
@@ -30,7 +31,7 @@ export function ActionForm({
   /** Conteúdo que substitui o formulário após salvar (ex.: "ver evolução"). */
   successView?: (s: ActionState, again: () => void) => ReactNode;
 }) {
-  const [state, formAction] = useActionState(action, {});
+  const [state, formAction, isPending] = useActionState(action, {});
   const ref = useRef<HTMLFormElement>(null);
   const router = useRouter();
   const [showSuccess, setShowSuccess] = useState(false);
@@ -46,8 +47,19 @@ export function ActionForm({
   if (showSuccess && successView) return <div className="fade-in">{successView(state, () => setShowSuccess(false))}</div>;
 
   return (
-    <Ctx.Provider value={state}>
-      <form ref={ref} action={formAction} className={className} noValidate>
+    <Ctx.Provider value={state}><PendingCtx.Provider value={isPending}>
+      <form
+        ref={ref}
+        action={formAction}
+        className={className}
+        noValidate
+        onSubmit={(e) => {
+          // Envia sem o "reset" automático do React 19: em caso de erro, o que a pessoa digitou permanece nos campos.
+          e.preventDefault();
+          const fd = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
+          startTransition(() => formAction(fd));
+        }}
+      >
         {state.error && (
           <div role="alert" className="mb-4 flex items-start gap-2 rounded-2xl bg-clay-soft px-4 py-3 text-[0.95rem] text-clay-ink">
             <AlertTriangle className="mt-0.5 size-5 shrink-0" aria-hidden /> {state.error}
@@ -57,7 +69,7 @@ export function ActionForm({
         {state.ok && state.notice && !successView && <SafetyNoticeBox notice={state.notice} />}
         {children}
       </form>
-    </Ctx.Provider>
+    </PendingCtx.Provider></Ctx.Provider>
   );
 }
 
@@ -130,7 +142,8 @@ export function Select({ name, className, children, ...p }: React.SelectHTMLAttr
 }
 
 export function SubmitButton({ children, variant = "primary", size = "lg", className }: { children: ReactNode; variant?: BtnVariant; size?: "md" | "lg" | "sm"; className?: string }) {
-  const { pending } = useFormStatus();
+  const { pending: nativePending } = useFormStatus();
+  const pending = useContext(PendingCtx) || nativePending;
   return (
     <button type="submit" disabled={pending} className={cx(btnClass(variant, size), className)}>
       {pending && <Loader2 className="size-5 animate-spin" aria-hidden />}
@@ -145,7 +158,7 @@ export function TimesInput({ name = "times", initial = ["08:00"] }: { name?: str
   return (
     <div className="flex flex-wrap items-center gap-2">
       {times.map((t, i) => (
-        <div key={i} className="flex items-center gap-1 rounded-xl border border-line bg-white pl-2">
+        <div key={i} className="flex items-center gap-1 rounded-xl border border-line bg-surface pl-2">
           <input type="time" name={name} value={t} onChange={(e) => setTimes(times.map((x, j) => (j === i ? e.target.value : x)))} className="rounded-xl px-2 py-2.5 text-[1.05rem] outline-none" aria-label={`Horário ${i + 1}`} />
           {times.length > 1 && (
             <button type="button" onClick={() => setTimes(times.filter((_, j) => j !== i))} className="px-2.5 py-2 text-muted hover:text-clay" aria-label="Remover horário">

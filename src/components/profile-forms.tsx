@@ -1,9 +1,10 @@
 "use client";
 import { changePassword, deleteAccount, saveConditions, saveEmergencyContact, saveProfile } from "@/actions/profile";
 import { CONDITIONS } from "@/lib/constants";
+import { BR_TIMEZONES, tzLabel } from "@/lib/timezones";
 import { ActionForm, Field, Input, Select, SubmitButton, Textarea } from "./form";
 
-type P = { name: string; birthDate: string; sex: string | null; heightCm: number | null; allergies: string | null };
+type P = { name: string; birthDate: string; sex: string | null; heightCm: number | null; allergies: string | null; timezone: string };
 
 export function ProfileForm({ p }: { p: P }) {
   return (
@@ -20,6 +21,12 @@ export function ProfileForm({ p }: { p: P }) {
         </Field>
         <Field name="heightCm" label="Altura (cm)"><Input name="heightCm" inputMode="decimal" defaultValue={p.heightCm ?? ""} /></Field>
       </div>
+      <Field name="timezone" label="Fuso horário" hint="Brasília vale para a maior parte do país. Define o horário dos lembretes, doses e registros.">
+        <Select name="timezone" defaultValue={p.timezone}>
+          {BR_TIMEZONES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+          {!BR_TIMEZONES.some((t) => t.value === p.timezone) && <option value={p.timezone}>{tzLabel(p.timezone)}</option>}
+        </Select>
+      </Field>
       <Field name="allergies" label="Alergias informadas"><Textarea name="allergies" defaultValue={p.allergies ?? ""} placeholder="Ex.: dipirona, frutos do mar" /></Field>
       <SubmitButton size="md">Salvar dados</SubmitButton>
     </ActionForm>

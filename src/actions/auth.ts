@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { clearFailures, createSession, destroySession, hashPassword, registerFailure, tooManyAttempts, verifyPassword } from "@/lib/auth";
 import { CONSENT_VERSION } from "@/lib/constants";
 import { type ActionState, FieldErrors, str } from "@/lib/forms";
+import { DEFAULT_TZ, isValidTimezone } from "@/lib/timezones";
 
 const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -29,6 +30,7 @@ export async function signUp(_: ActionState, fd: FormData): Promise<ActionState>
       email,
       passwordHash: await hashPassword(password),
       conditions: [],
+      timezone: isValidTimezone(str(fd, "timezone", 64)) ? str(fd, "timezone", 64) : DEFAULT_TZ,
       consentVersion: CONSENT_VERSION,
       consentAt: new Date(),
     },

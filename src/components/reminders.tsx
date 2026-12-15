@@ -45,11 +45,11 @@ export function Reminders() {
   }, [check]);
   if (!toast) return null;
   return (
-    <div role="status" className="fade-in fixed inset-x-4 bottom-28 z-50 mx-auto flex max-w-md items-start gap-3 rounded-2xl bg-forest-800 p-4 text-white shadow-xl lg:bottom-6">
-      <Bell className="mt-0.5 size-5 shrink-0 text-sage-200" aria-hidden />
+    <div role="status" className="fade-in fixed inset-x-4 bottom-28 z-50 mx-auto flex max-w-md items-start gap-3 rounded-2xl bg-deep p-4 text-deep-ink shadow-xl lg:bottom-6">
+      <Bell className="mt-0.5 size-5 shrink-0 text-deep-soft" aria-hidden />
       <Link href={toast.href} onClick={() => setToast(null)} className="flex-1">
         <p className="font-semibold">{toast.title}</p>
-        <p className="text-[0.9rem] text-sage-100">{toast.body}</p>
+        <p className="text-[0.9rem] text-deep-soft">{toast.body}</p>
       </Link>
       <button onClick={() => setToast(null)} aria-label="Fechar"><X className="size-5" /></button>
     </div>
@@ -71,7 +71,7 @@ export function ReminderSettings() {
           <span className="block font-semibold">Lembretes no app</span>
           <span className="text-[0.9rem] text-muted">Avisos na hora dos medicamentos, medições e consultas.</span>
         </span>
-        <input type="checkbox" className="size-6 accent-forest-700" checked={on} onChange={(e) => { setOn(e.target.checked); localStorage.setItem("mc-reminders", e.target.checked ? "on" : "off"); }} />
+        <input type="checkbox" className="size-6 accent-brand" checked={on} onChange={(e) => { setOn(e.target.checked); localStorage.setItem("mc-reminders", e.target.checked ? "on" : "off"); }} />
       </label>
       {perm === "unsupported" ? (
         <p className="text-[0.9rem] text-muted">Este navegador não oferece notificações. No iPhone, instale o app na Tela de Início (iOS 16.4+).</p>

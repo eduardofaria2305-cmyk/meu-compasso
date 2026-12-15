@@ -15,7 +15,7 @@ import { db } from "./db";
 const COOKIE = "mc_session";
 const SESSION_DAYS = 30;
 
-const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
+export const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 
 export async function hashPassword(pw: string) {
   return bcrypt.hash(pw, 12);

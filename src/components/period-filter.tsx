@@ -11,7 +11,7 @@ export function PeriodFilter({ base, period, extra = {} }: { base: string; perio
   const [custom, setCustom] = useState(period.key === "custom");
   const qs = (o: Record<string, string>) => "?" + new URLSearchParams({ ...extra, ...o }).toString();
   const pill = (on: boolean) =>
-    cx("shrink-0 rounded-full px-4 py-2 text-[0.9rem] font-semibold transition", on ? "bg-forest-700 text-white" : "bg-white text-ink-2 ring-1 ring-line hover:ring-sage-300");
+    cx("shrink-0 rounded-full px-4 py-2 text-[0.9rem] font-semibold transition", on ? "bg-brand text-on-brand" : "bg-surface text-ink-2 ring-1 ring-line hover:ring-sage-300");
   return (
     <div className="no-print mb-5">
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" aria-label="Período">

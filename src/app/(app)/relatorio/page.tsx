@@ -41,8 +41,8 @@ export default async function ReportPage() {
             <legend className="label">Incluir no relatório</legend>
             <div className="space-y-2">
               {SECTIONS.map((s) => (
-                <label key={s.key} className="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-3">
-                  <input type="checkbox" name="s" value={s.key} defaultChecked className="size-5 accent-forest-700" />
+                <label key={s.key} className="flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3">
+                  <input type="checkbox" name="s" value={s.key} defaultChecked className="size-5 accent-brand" />
                   {s.label}
                 </label>
               ))}

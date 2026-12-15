@@ -4,11 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  Activity, CalendarDays, ClipboardList, FileText, FlaskConical, HeartPulse, Home, LineChart, LogOut, Menu, Pill, Plus, Scale, Droplet, UserRound, X,
+  Activity, CalendarDays, Compass, ClipboardList, FileText, FlaskConical, HeartPulse, Home, LineChart, LogOut, Menu, Pill, Plus, Scale, Droplet, UserRound, X,
 } from "lucide-react";
 import { Logo } from "./logo";
 import { cx } from "./ui";
 import { signOut } from "@/actions/auth";
+import { ThemeToggle } from "./theme";
 
 export const NAV = [
   { href: "/", label: "Início", icon: Home },
@@ -17,6 +18,7 @@ export const NAV = [
   { href: "/exames", label: "Meus exames", icon: FlaskConical },
   { href: "/medicamentos", label: "Medicamentos", icon: Pill },
   { href: "/acompanhamento", label: "Meu acompanhamento", icon: LineChart },
+  { href: "/semana", label: "Minha semana", icon: Compass },
   { href: "/agenda", label: "Consultas e vacinas", icon: CalendarDays },
   { href: "/relatorio", label: "Relatório para o médico", icon: FileText },
   { href: "/perfil", label: "Meu perfil", icon: UserRound },
@@ -27,7 +29,7 @@ const isActive = (path: string, href: string) => (href === "/" ? path === "/" : 
 export function Sidebar({ name }: { name: string }) {
   const path = usePathname();
   return (
-    <aside className="no-print sticky top-0 hidden h-dvh w-72 shrink-0 flex-col border-r border-line bg-white/60 px-4 py-6 lg:flex">
+    <aside className="no-print sticky top-0 hidden h-dvh w-72 shrink-0 flex-col border-r border-line bg-surface/60 px-4 py-6 lg:flex">
       <Link href="/" className="mb-8 px-2">
         <Logo />
       </Link>
@@ -49,8 +51,9 @@ export function Sidebar({ name }: { name: string }) {
       <div className="mt-6 border-t border-line pt-4">
         <p className="truncate px-3 text-sm text-muted">Conectado como</p>
         <p className="truncate px-3 font-semibold">{name}</p>
+        <ThemeToggle className="mt-2 w-full" />
         <form action={signOut}>
-          <button className="mt-2 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-ink-2 hover:bg-sand">
+          <button className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-ink-2 hover:bg-sand">
             <LogOut className="size-5" aria-hidden /> Sair
           </button>
         </form>
@@ -81,7 +84,7 @@ export function BottomNav() {
   ];
   return (
     <>
-      <nav aria-label="Principal" className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+      <nav aria-label="Principal" className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
         <div className="mx-auto grid max-w-lg grid-cols-5">
           {items.map((it) =>
             it ? (
@@ -91,7 +94,7 @@ export function BottomNav() {
               </Link>
             ) : (
               <div key="add" className="flex justify-center">
-                <button onClick={() => setSheet("add")} className="-mt-5 grid size-16 place-items-center rounded-full bg-forest-700 text-white shadow-lg shadow-forest-700/30 active:scale-95" aria-label="Registrar">
+                <button onClick={() => setSheet("add")} className="-mt-5 grid size-16 place-items-center rounded-full bg-brand text-on-brand shadow-lg shadow-brand/30 active:scale-95" aria-label="Registrar">
                   <Plus className="size-8" aria-hidden />
                 </button>
               </div>
@@ -104,7 +107,7 @@ export function BottomNav() {
       </nav>
       {sheet && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={sheet === "add" ? "O que você quer registrar?" : "Menu"}>
-          <button className="absolute inset-0 bg-ink/30 backdrop-blur-[2px]" onClick={() => setSheet(null)} aria-label="Fechar" />
+          <button className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" onClick={() => setSheet(null)} aria-label="Fechar" />
           <div className="fade-in absolute inset-x-0 bottom-0 rounded-t-3xl bg-paper px-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-5">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="font-display text-2xl">{sheet === "add" ? "O que você quer registrar?" : "Menu"}</h2>
@@ -130,6 +133,7 @@ export function BottomNav() {
                     <Icon className="size-5 text-forest-700" aria-hidden /> {label}
                   </Link>
                 ))}
+                <ThemeToggle className="w-full py-3.5 text-[1.05rem]" />
                 <form action={signOut}>
                   <button className="flex w-full items-center gap-3 rounded-xl px-3 py-3.5 text-[1.05rem] text-ink-2 hover:bg-sand">
                     <LogOut className="size-5" aria-hidden /> Sair

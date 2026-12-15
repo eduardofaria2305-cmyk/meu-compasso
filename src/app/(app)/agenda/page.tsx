@@ -47,7 +47,7 @@ export default async function AgendaPage({ searchParams }: { searchParams: Promi
       <PageHeader title="Consultas e vacinas" subtitle="Seu calendário pessoal de saúde." action={<LinkButton href="/agenda/novo"><Plus className="size-5" aria-hidden /> Agendar</LinkButton>} />
       <div className="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1">
         {[["", "Tudo"], ["consulta", "Consultas"], ["retorno", "Retornos"], ["exame", "Exames"], ["vacina", "Vacinas"], ["procedimento", "Procedimentos"]].map(([k, l]) => (
-          <Link key={k} href={k ? `/agenda?tipo=${k}` : "/agenda"} className={cx("shrink-0 rounded-full px-4 py-2 text-[0.9rem] font-semibold", (tipo ?? "") === k ? "bg-forest-700 text-white" : "bg-white text-ink-2 ring-1 ring-line")}>{l}</Link>
+          <Link key={k} href={k ? `/agenda?tipo=${k}` : "/agenda"} className={cx("shrink-0 rounded-full px-4 py-2 text-[0.9rem] font-semibold", (tipo ?? "") === k ? "bg-brand text-on-brand" : "bg-surface text-ink-2 ring-1 ring-line")}>{l}</Link>
         ))}
       </div>
       {all.length === 0 ? (

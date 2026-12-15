@@ -30,7 +30,7 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
   const Tag = ({ c, children }: { c: string; children: React.ReactNode }) => <span className={cx("mr-2 inline-block rounded-md px-1.5 py-0.5 align-middle text-[0.7rem] font-bold uppercase tracking-wide", c)}>{children}</span>;
   const rows: HistoryRow[] = [
     ...bps.map((r) => ({ id: r.id, at: r.measuredAt, href: `/saude/pressao/${r.id}`, demo: r.isDemo, main: <><Tag c="bg-sage-100 text-forest-800">Pressão</Tag>{r.systolic}/{r.diastolic} mmHg</>, sub: [r.heartRate && `${r.heartRate} bpm`, r.notes].filter(Boolean).join(" · ") || undefined })),
-    ...gls.map((r) => ({ id: r.id, at: r.measuredAt, href: `/saude/glicemia/${r.id}`, demo: r.isDemo, main: <><Tag c="bg-[#efe9f7] text-[#5a3f8a]">Glicemia</Tag>{r.value} mg/dL</>, sub: [glucoseContextLabel(r.context), r.notes].filter(Boolean).join(" · ") })),
+    ...gls.map((r) => ({ id: r.id, at: r.measuredAt, href: `/saude/glicemia/${r.id}`, demo: r.isDemo, main: <><Tag c="bg-violet-soft text-violet-ink">Glicemia</Tag>{r.value} mg/dL</>, sub: [glucoseContextLabel(r.context), r.notes].filter(Boolean).join(" · ") })),
     ...bodies.map((r) => ({ id: r.id, at: r.measuredAt, href: `/saude/peso/${r.id}`, demo: r.isDemo, main: <><Tag c="bg-amber-soft text-amber-ink">Peso</Tag>{r.weightKg ? `${fmtNum(r.weightKg, 1)} kg` : `Cintura ${r.waistCm} cm`}</>, sub: r.notes ?? undefined })),
     ...logs.map((l) => ({ id: l.id, at: l.scheduledFor, href: `/medicamentos/${l.medicationId}`, main: <><Tag c="bg-sand text-ink-2">Dose</Tag>{l.medication.name} {l.medication.dosage}</>, sub: l.status === "tomado" ? "Tomado" : "Esquecido" })),
   ].sort((a, b) => b.at.getTime() - a.at.getTime());

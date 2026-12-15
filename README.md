@@ -80,13 +80,24 @@ Qualquer host Node + Postgres (Railway, Render, Fly.io, VPS). Em produção:
 - Rode `npm run db:deploy` a cada versão.
 - Backups automáticos e criptografados do banco.
 
-## 5. Lembretes e notificações
+## 5. Recursos da versão 1.0
+
+- **Modo noturno**: automático (segue o aparelho), claro ou noturno — em *Perfil › Aparência*, no menu lateral e no menu “Mais”. A escolha fica num cookie (`mc-theme`) e é aplicada antes da primeira pintura, sem “piscar”. Os gráficos usam uma paleta própria, validada para o fundo escuro.
+- **Bússola do Autocuidado** (tela inicial): mede **hábitos**, nunca resultados de saúde — constância de registros (14 dias), medicamentos em dia (14 dias), rotina cumprida (7 dias) e organização do cadastro. Pilares que não se aplicam ficam ocultos. A agulha aponta o próximo passo.
+- **Minha semana** (`/semana`): retrospectiva dos últimos 7 dias, destaques em tom de incentivo, conquistas e um **cartão para compartilhar** (PNG 1080×1350, gerado em `/api/semana/cartao`) que contém só hábitos — nenhum valor clínico.
+- **Recuperação de senha** por e-mail (Resend). Defina `RESEND_API_KEY` e `EMAIL_FROM` (domínio verificado na Resend). Sem elas, o link fica oculto. O token é de uso único, vale 1 hora, só o hash fica no banco, e a troca encerra todas as sessões.
+- **Fuso horário**: detectado no cadastro e ajustável no perfil (Brasília, UTC−4, Acre, Noronha).
+- **Apresentação do produto** (`/conheca`): quem chega sem sessão em `/` é levado a ela (`src/proxy.ts`).
+
+Testes: `npm run test:e2e` (fluxos principais) e `npm run test:features` (versão 1.0). Para testar a recuperação de senha localmente, rode o servidor com `EMAIL_DEBUG_LOG=1` e passe `RESET_LOG=<arquivo de log do servidor>`.
+
+## 6. Lembretes e notificações
 
 Hoje: com o app aberto ou instalado em segundo plano (quando o sistema permite), `/api/lembretes` é consultado a cada minuto e a pessoa recebe aviso na tela e notificação do sistema (se autorizada) na hora da dose, da medição planejada e 1 h antes da consulta.
 
 Próximo passo para notificar com o app **totalmente fechado**: Web Push (VAPID) — guardar `PushSubscription` por usuário e um agendador (cron) no servidor que envia as notificações. O service worker já trata o clique na notificação.
 
-## 6. Roadmap sugerido
+## 7. Roadmap sugerido
 1. Web Push com app fechado.
 2. Recuperação de senha por e-mail e verificação de e-mail; MFA opcional.
 3. Criptografia de arquivos em repouso / bucket privado.

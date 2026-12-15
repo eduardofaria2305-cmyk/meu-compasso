@@ -1,4 +1,5 @@
 "use server";
+import { isValidTimezone } from "@/lib/timezones";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -20,6 +21,8 @@ export async function saveProfile(_: ActionState, fd: FormData): Promise<ActionS
   const heightCm = num(fd, "heightCm");
   fe.range("heightCm", heightCm, 40, 250, "a altura", false);
   const sex = str(fd, "sex");
+  const timezone = str(fd, "timezone", 64);
+  if (timezone && !isValidTimezone(timezone)) fe.add("timezone", "Fuso horário inválido.");
   if (fe.any) return fe.state();
   await db.user.update({
     where: { id: user.id },
@@ -29,6 +32,7 @@ export async function saveProfile(_: ActionState, fd: FormData): Promise<ActionS
       heightCm,
       sex: sex === "F" || sex === "M" ? sex : null,
       allergies: optStr(fd, "allergies", 500),
+      ...(timezone ? { timezone } : {}),
     },
   });
   revalidatePath("/", "layout");

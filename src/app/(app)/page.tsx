@@ -13,6 +13,8 @@ import { DoseRow, RoutineRow } from "@/components/today";
 import { InstallCard } from "@/components/pwa";
 import { ActionButton } from "@/components/buttons";
 import { loadDemo } from "@/actions/profile";
+import { getCompass } from "@/lib/compass";
+import { CompassCard } from "@/components/compass";
 
 export const metadata = { title: "Início" };
 
@@ -32,13 +34,14 @@ export default async function HomePage() {
   const since30 = new Date(Date.now() - 30 * 864e5);
   const since60 = new Date(Date.now() - 60 * 864e5);
 
-  const [today, bps, gls, bodies, nextAppt, counts] = await Promise.all([
+  const [today, bps, gls, bodies, nextAppt, counts, compass] = await Promise.all([
     getToday(user),
     db.bloodPressure.findMany({ where: { userId: user.id, measuredAt: { gte: since60 } }, orderBy: { measuredAt: "desc" } }),
     db.glucose.findMany({ where: { userId: user.id, measuredAt: { gte: since60 } }, orderBy: { measuredAt: "desc" } }),
     db.bodyMeasure.findMany({ where: { userId: user.id, weightKg: { not: null } }, orderBy: { measuredAt: "desc" }, take: 12 }),
     db.appointment.findFirst({ where: { userId: user.id, status: "agendado", scheduledAt: { gte: new Date() } }, orderBy: { scheduledAt: "asc" } }),
     Promise.all([db.bloodPressure.count({ where: { userId: user.id } }), db.glucose.count({ where: { userId: user.id } }), db.medication.count({ where: { userId: user.id } })]),
+    getCompass(user),
   ]);
   const lastBp = bps[0] ?? (await db.bloodPressure.findFirst({ where: { userId: user.id }, orderBy: { measuredAt: "desc" } }));
   const lastGl = gls[0] ?? (await db.glucose.findFirst({ where: { userId: user.id }, orderBy: { measuredAt: "desc" } }));
@@ -59,7 +62,7 @@ export default async function HomePage() {
   const adh = adherence(today.meds, await db.medicationLog.findMany({ where: { userId: user.id, scheduledFor: { gte: since30 } } }), addDaysKey(today.today, -29), today.today, tz);
 
   const firstName = user.name.split(" ")[0];
-  const msg = MESSAGES[new Date().getDate() % MESSAGES.length];
+  const msg = MESSAGES[Number(today.today.slice(8)) % MESSAGES.length];
   const pendingRoutine = today.doses.length + today.routine.length + today.appts.length;
 
   return (
@@ -79,9 +82,9 @@ export default async function HomePage() {
       <InstallCard />
 
       {empty && (
-        <Card className="mb-6 overflow-hidden bg-forest-800 p-6 text-paper">
+        <Card className="mb-6 overflow-hidden bg-deep p-6 text-deep-ink">
           <p className="font-display text-2xl">Bem-vindo(a) ao seu espaço de cuidado</p>
-          <p className="mt-2 max-w-xl text-sage-200">
+          <p className="mt-2 max-w-xl text-deep-soft">
             Comece pelo que faz sentido para você — por exemplo, registrando sua pressão. Se preferir conhecer o app antes, carregue dados de exemplo (identificados como “Exemplo” e removíveis a qualquer momento no Perfil).
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
@@ -92,6 +95,8 @@ export default async function HomePage() {
           </div>
         </Card>
       )}
+
+      {!empty && <CompassCard data={compass} />}
 
       {/* Atalhos rápidos */}
       <nav aria-label="Atalhos rápidos" className="mb-8 grid grid-cols-3 gap-2.5 sm:grid-cols-6">
@@ -113,6 +118,8 @@ export default async function HomePage() {
             </Link>
           ))}
       </nav>
+
+      {empty && <CompassCard data={compass} />}
 
       {/* Resumo de saúde */}
       <SectionTitle>Seus últimos registros</SectionTitle>

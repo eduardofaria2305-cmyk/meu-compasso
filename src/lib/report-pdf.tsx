@@ -274,7 +274,7 @@ function ReportDoc(d: ReportData) {
               <Table rows={[...labGroups.entries()]} max={200} cols={[
                 { h: "Exame", w: 28, get: ([n]) => n },
                 { h: "Resultados (data: valor)", w: 50, get: ([, rs]) => rs.map((r) => `${fmtDateOnly(r.performedAt)}: ${r.value != null ? fmtLab(r.value) : r.valueText} ${r.unit ?? ""}`.trim()).join("   ·   ") },
-                { h: "Referência do laudo", w: 22, get: ([, rs]) => { const r = rs[rs.length - 1]; return r.refText || [r.refMin != null && `≥ ${fmtNum(r.refMin, 2)}`, r.refMax != null && `≤ ${fmtNum(r.refMax, 2)}`].filter(Boolean).join(" e ") || "—"; } },
+                { h: "Referência do laudo", w: 22, get: ([, rs]) => { const r = rs[rs.length - 1]; return r.refText || [r.refMin != null && `mín. ${fmtNum(r.refMin, 2)}`, r.refMax != null && `máx. ${fmtNum(r.refMax, 2)}`].filter(Boolean).join(" e ") || "—"; } },
               ]} />
             ) : <Text style={s.small}>Sem exames no período.</Text>}
             <Text style={[s.small, { marginTop: 4 }]}>Valores de referência transcritos pelo paciente a partir dos laudos.</Text>
@@ -317,6 +317,31 @@ function ReportDoc(d: ReportData) {
   );
 }
 
+/**
+ * A fonte padrão do PDF (Helvetica/WinAnsi) não tem todos os símbolos Unicode.
+ * Troca os mais comuns por equivalentes e remove o que não pode ser impresso
+ * (ex.: emojis digitados nas observações), evitando caracteres quebrados.
+ */
+const WINANSI_EXTRA = new Set("€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ");
+const REPLACE: Record<string, string> = { "≥": ">=", "≤": "<=", "≠": "!=", "→": "->", "←": "<-", "✓": "OK", "✔": "OK", "×": "x", "−": "-", "\u00a0": " " };
+export function pdfSafe(text: string): string {
+  let out = "";
+  for (const ch of text.normalize("NFC")) {
+    if (REPLACE[ch] !== undefined) out += REPLACE[ch];
+    else if (ch === "\n" || ch === "\t" || (ch >= " " && ch <= "\u00ff") || WINANSI_EXTRA.has(ch)) out += ch;
+  }
+  return out;
+}
+function sanitize<T>(v: T): T {
+  if (typeof v === "string") return pdfSafe(v) as T;
+  if (Array.isArray(v)) return v.map(sanitize) as T;
+  if (v instanceof Set) return v;
+  if (v && typeof v === "object" && !(v instanceof Date)) {
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, sanitize(x)])) as T;
+  }
+  return v;
+}
+
 export async function renderReport(d: ReportData) {
-  return renderToBuffer(<ReportDoc {...d} />);
+  return renderToBuffer(<ReportDoc {...sanitize(d)} />);
 }
