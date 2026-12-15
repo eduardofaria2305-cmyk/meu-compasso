@@ -66,6 +66,14 @@ Para conhecer o app com dados, crie uma conta e use **“Ver com dados de exempl
 
 ## 4. Deploy
 
+### Render (recomendado para começar)
+O arquivo `render.yaml` cria o app e o banco de uma vez:
+1. Render → **New → Blueprint** → conecte o GitHub e escolha este repositório → **Apply**.
+2. Aguarde o build (~5 min). O link fica em `https://meu-compasso.onrender.com` (ou parecido).
+
+Plano gratuito: o app "dorme" após 15 min sem uso (o primeiro acesso leva ~1 min) e o banco gratuito expira em 30 dias. Para uso real, mude para `starter` (web) e `basic` (banco) no painel. Os arquivos ficam no PostgreSQL (`STORAGE_DRIVER=database`), pois o disco do plano gratuito não é persistente.
+
+### Outros hosts
 Qualquer host Node + Postgres (Railway, Render, Fly.io, VPS). Em produção:
 - HTTPS obrigatório (cookies `Secure` e PWA dependem disso).
 - `UPLOAD_DIR` em volume persistente — ou migre `src/lib/storage.ts` para bucket privado com criptografia.

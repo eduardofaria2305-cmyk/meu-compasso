@@ -249,3 +249,10 @@ model RoutineCheck {
 
   @@unique([taskId, day, time])
 }
+
+/// Conteúdo de arquivos quando STORAGE_DRIVER=database (hospedagens sem disco persistente).
+model StoredBlob {
+  key       String   @id
+  data      Bytes
+  createdAt DateTime @default(now())
+}
