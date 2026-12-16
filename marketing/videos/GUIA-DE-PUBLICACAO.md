@@ -1,0 +1,79 @@
+# Vídeos de divulgação: Meu Compasso
+
+Três vídeos verticais **1080×1920 (9:16), 30 fps, com áudio**, prontos para Reels, TikTok, YouTube Shorts e Status/Stories.
+Todos mostram **telas reais do app** (com dados de exemplo), usam a identidade visual da marca (verde sálvia/floresta, Fraunces + Figtree) e trazem uma **trilha original sintetizada**, livre de direitos autorais, com efeitos sonoros sincronizados (toques, digitação, notificação).
+
+| Arquivo | Duração | Ideia | Melhor para |
+|---|---|---|---|
+| `01-apresentacao.mp4` | 32 s | Gancho "Qual foi a sua pressão na terça passada?" → marca → tour pelas funções → CTA | Primeiro post, anúncio principal, vídeo fixado |
+| `02-dia-de-consulta.mp4` | 24 s | Conversa no consultório ("acho que normal? 😅") → "Agora imagine chegar assim:" → acompanhamento + PDF → médico elogia | Dor real do público; ótimo para anúncio |
+| `03-cinco-coisas.mp4` | 25 s | Lista "5 coisas que o Meu Compasso faz por você" com barra de progresso | Engajamento, salvamentos e comentários |
+
+Também há uma **capa** (`capa-0X.jpg`) para cada vídeo.
+
+---
+
+## Legendas prontas (copie e cole)
+
+### 01: Apresentação
+> Você lembra qual foi a sua pressão na terça passada? 🤔
+> Ninguém lembra de tudo, e nem precisa.
+>
+> O **Meu Compasso** organiza pressão, glicemia, peso, exames, remédios e consultas em um só lugar, e ainda gera um relatório em PDF para levar ao médico. 🩺
+>
+> ✅ Grátis · 🔒 Privado · 🇧🇷 Em português
+> 👉 Teste agora: link na bio
+>
+> #saude #pressaoalta #diabetes #hipertensao #autocuidado #saudedoidoso #glicemia #app #bemestar
+
+### 02: Dia de consulta
+> Conhece essa cena? 😅
+> "E a sua pressão, como ficou nesses 3 meses?"
+> "Hmm… acho que normal?"
+>
+> Com o **Meu Compasso** você chega na consulta com tudo organizado: gráficos, remédios e um PDF completo, em um toque. 📄✨
+>
+> Marca alguém que sempre esquece os papéis da consulta 👇
+> 👉 Grátis, link na bio
+>
+> #consultamedica #saude #hipertensao #diabetes #cuidador #organizacao #autocuidado
+
+### 03: 5 coisas
+> 5 coisas que o **Meu Compasso** faz por você 💚
+> 1️⃣ Registra pressão, glicemia e peso
+> 2️⃣ Lembra dos seus remédios
+> 3️⃣ Organiza exames, consultas e vacinas
+> 4️⃣ Mede seus hábitos de autocuidado
+> 5️⃣ Gera um relatório para o médico
+>
+> 💬 Qual dessas você mais precisa? Comenta o número!
+> 📌 Salva pra não esquecer · 👉 Teste grátis: link na bio
+>
+> #saude #app #autocuidado #pressao #glicemia #remedios #dicasdesaude #saudeemdia
+
+---
+
+## Dicas para gerar mais engajamento
+
+1. **Comece pelo 01** e fixe no perfil. Depois publique o 02 e o 03 em dias diferentes (ex.: terça e quinta).
+2. **Melhores horários** para o público de saúde/família: 12h–13h e 19h–21h.
+3. **Responda os comentários do vídeo 03** com o número escolhido pela pessoa e um "teste grátis no link da bio". Isso puxa o alcance.
+4. **Público que mais se identifica:** pessoas com hipertensão/diabetes, **filhos e cuidadores de idosos** ("mande para sua mãe/seu pai"). Teste uma legenda voltada a cuidadores.
+5. **Link:** `meu-compasso.onrender.com` (aparece no final de todos os vídeos). Coloque-o na bio e no botão do anúncio.
+6. **Música:** a trilha é original e pode ser usada à vontade. No TikTok/Reels você também pode baixar o volume dela e pôr um áudio em alta por cima.
+7. **Anúncios de saúde:** os vídeos não prometem resultados clínicos e trazem o aviso "Ferramenta de registro e acompanhamento. Não substitui avaliação médica.", o que ajuda na aprovação em Meta/Google Ads.
+
+> ⚠️ O plano gratuito do Render "dorme" após 15 min sem uso: o primeiro acesso pode levar ~1 min. Antes de impulsionar anúncios, vale migrar para o plano pago para quem clicar não desistir esperando.
+
+---
+
+## Como os vídeos foram feitos (e como refazer)
+
+Os vídeos são **gerados por código** em `marketing/video-engine/`. Para alterar textos, tempos ou criar novos:
+
+1. Rode o app localmente (`npm run build && npm start`) com o PostgreSQL ativo.
+2. `node marketing/video-engine/capture.js marketing/video-engine/shots` captura as telas reais (cria uma conta de demonstração com dados de exemplo). Depois rode `python3 marketing/video-engine/prepare.py` para gerar os recortes e o `manifest.js`.
+3. Edite o roteiro (`v1.js`, `v2.js`, `v3.js`). Cada cena é `scene(início, fim, ...)` com textos e animações.
+4. Renderize: `node render.js v1 video out.mp4` → `python3 audio.py v1.sfx.json trilha.wav` → junte com ffmpeg:
+   `ffmpeg -i out.mp4 -i trilha.wav -c:v copy -c:a aac -shortest final.mp4`
+   (requer ffmpeg, Playwright/Chromium, Python com numpy e scipy, e o `pdftoppm` para as páginas do PDF.)
