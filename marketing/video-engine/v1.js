@@ -1,5 +1,5 @@
 // VÍDEO 1 — "Apresentação" (≈32 s): gancho → logo → tour pelas funções → CTA
-window.DURATION = 32;
+window.DURATION = 34;
 window.MUSIC = { drop: 4.4, bpm: 120 };
 
 // 1) Gancho
@@ -214,4 +214,4 @@ scene(26.6, 29, (root) => {
 [0, .6, 1.2, 1.8].forEach(o => sfx(26.6 + o, o ? 'swish' : 'whoosh'));
 
 // 10) Chamada final
-ctaScene(29, 32);
+ctaScene(29, 34);

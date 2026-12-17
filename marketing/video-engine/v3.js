@@ -1,5 +1,5 @@
 // VÍDEO 3 — "5 coisas que o Meu Compasso faz por você" (≈25 s), formato lista
-window.DURATION = 25;
+window.DURATION = 28;
 window.MUSIC = { drop: 2.8, bpm: 120 };
 
 scene(0, 2.8, (root) => {
@@ -78,4 +78,4 @@ ITEMS.forEach((it, idx) => {
   if (it.n === 5) { sfx(a + .9, 'tap'); sfx(a + 1.5, 'paper'); }
 });
 
-ctaScene(ST + 5 * LEN, 25, { title: 'Experimente\n*grátis* hoje.', comment: '💬 Qual dessas você mais precisa? Comenta aí!' });
+ctaScene(ST + 5 * LEN, 28, { title: 'Experimente\n*grátis* hoje.', comment: '💬 Qual dessas você mais precisa? Comenta aí!' });

@@ -1,5 +1,5 @@
 // VÍDEO 2 — "Dia de consulta" (≈24 s): conversa com o médico → antes/depois → relatório → CTA
-window.DURATION = 24;
+window.DURATION = 27;
 window.MUSIC = { drop: 6.0, bpm: 120 };
 
 function bubble(parent, html, side, top) {
@@ -118,4 +118,4 @@ scene(19, 21.2, (root) => {
 });
 sfx(19.1, 'success'); sfx(19.9, 'pop');
 
-ctaScene(21.2, 24, { title: 'Leve seus dados\npara a *consulta.*' });
+ctaScene(21.2, 27, { title: 'Leve seus dados\npara a *consulta.*' });

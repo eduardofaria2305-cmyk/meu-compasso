@@ -133,7 +133,23 @@ for at, k in cfg['sfx']:
     if k in SFXMAP:
         add(fx, SFXMAP[k](), at - (0.12 if k in ('whoosh',) else 0), GAIN[k], pan=rng.uniform(-.2, .2))
 
+# narração opcional (3º argumento): a música abaixa enquanto a voz fala
+voice = None
+if len(sys.argv) > 3:
+    vsr, vx = wavfile.read(sys.argv[3]); vx = vx.astype(np.float64) / 32768
+    voice = np.zeros(N); voice[:min(N, len(vx))] = vx[:N]
+if voice is not None:
+    env = np.abs(voice)
+    def smooth(x, w):
+        c = np.cumsum(np.concatenate([np.zeros(w // 2 + 1), x, np.zeros(w // 2)]))
+        return (c[w:] - c[:-w])[:len(x)] / w
+    env = smooth(env, int(SR * .25))
+    env = smooth((env > 0.01).astype(float), int(SR * .3))
+    duck = 1 - 0.78 * np.clip(env, 0, 1)
+    mus *= duck[:, None]; fx *= (1 - 0.55 * np.clip(env, 0, 1))[:, None]
 mix = mus * 0.55 + fx * 0.9
+if voice is not None:
+    mix += np.stack([voice, voice], 1) * 1.15
 # fade final
 fo = int(SR * 1.2); end = int(SR * DUR)
 mix[end - fo:end] *= np.linspace(1, 0, fo)[:, None]; mix[end:] = 0

@@ -35,7 +35,22 @@ function scene(a, b, build) {
   const upd = build(root, a, b);
   scenes.push({ a, b, root, upd });
 }
-window.R = (t) => {
+// Dobra de tempo da narração: window.WARP = [[t_original, t_final], ...]
+function warp(x, fwd) {
+  const K = window.WARP; if (!K) return x;
+  const a = fwd ? 0 : 1, b = fwd ? 1 : 0;
+  for (let i = 0; i < K.length - 1; i++) {
+    if (x <= K[i + 1][a]) { const span = K[i + 1][a] - K[i][a]; return span <= 0 ? K[i + 1][b] : lerp(K[i][b], K[i + 1][b], (x - K[i][a]) / span); }
+  }
+  return K[K.length - 1][b] + (x - K[K.length - 1][a]);
+}
+window.OUT = () => ({
+  dur: window.WARP ? window.WARP[window.WARP.length - 1][1] : window.DURATION,
+  sfx: SFX.map(([t, k]) => [+warp(t, true).toFixed(3), k]),
+  music: Object.assign({}, window.MUSIC, window.MUSIC && { drop: warp(window.MUSIC.drop, true) }),
+});
+window.R = (tau) => {
+  const t = Math.min(warp(tau, false), (window.DURATION || 1e9) - 1e-4);
   for (const s of scenes) {
     const on = t >= s.a && t < s.b;
     s.root.style.display = on ? 'block' : 'none';
