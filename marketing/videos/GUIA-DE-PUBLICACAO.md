@@ -12,7 +12,7 @@ Todos mostram **telas reais do app** (com dados de exemplo), usam a identidade v
 A pasta `sem-narracao/` tem as mesmas versões só com música: use-as quando quiser pôr um **áudio em alta** do Instagram/TikTok por cima.
 
 ### Textos da narração
-- **01:** "Qual foi a sua pressão na terça passada? · Não lembra? Ninguém lembra de tudo. · Conheça o Meu Compasso. · Sua saúde inteira, em um só lugar. · Registre em segundos. · Pronto! · Veja a sua evolução em gráficos. · Receba lembretes, e não esqueça mais nenhum remédio. · E leve um relatório em PDF para o seu médico. · E ainda tem modo noturno, e muito mais. · Comece grátis hoje. O link está na bio!"
+- **01:** "Qual foi a sua pressão na terça passada? · Não lembra? Ninguém lembra de tudo. · Conheça o Meu Compasso. · Sua saúde inteira, em um só lugar. · Registre em segundos. · Pronto! · Veja a sua evolução em gráficos. · Receba lembretes, e não esqueça mais nenhum remédio. · E leve um relatório em PDF para o seu médico. · E ainda guarda seus exames, laudos e receitas. Só você tem acesso. · Comece grátis hoje. O link está na bio!"
 - **02:** "Dia de consulta. · A médica pergunta da sua pressão, e você não lembra. · Conhece essa cena? · Agora imagine chegar assim. · Pressão, glicemia, peso e remédios, lado a lado. · Com um toque, tudo vira um PDF. · Com gráficos, remédios e tabelas. · Sua médica agradece. · Leve seus dados para a consulta. Teste grátis, link na bio!"
 - **03:** "Cinco coisas que o Meu Compasso faz por você! · Um: registra pressão, glicemia e peso. · Dois: lembra dos seus remédios. · Três: organiza exames, consultas e vacinas. · Quatro: mede seus hábitos de autocuidado. · Cinco: gera um relatório para o médico. · Qual dessas você mais precisa? Comenta aí! Teste grátis, link na bio."
 

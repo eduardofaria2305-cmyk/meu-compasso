@@ -197,7 +197,7 @@ sfx(22.6, 'whoosh'); sfx(23.15, 'tap'); [1.2, 1.38, 1.56].forEach(o => sfx(22.6 
 scene(26.6, 29, (root) => {
   css(root, { background: C.forest9 });
   const hd = words(root, 'E muito *mais…*', 'abs disp dark', { left: 0, right: 0, top: '130px', textAlign: 'center', fontSize: '100px', color: C.cream, fontWeight: 500 });
-  const items = [['inicio-dark-top', 'Modo noturno 🌙', 'inicio-dark'], ['semana-top', 'Minha semana ✨', 'semana'], ['agenda-top', 'Consultas e vacinas 📅', 'agenda'], ['acompanhamento-dark-top', 'Metas e acompanhamento 🎯', 'acompanhamento-dark']];
+  const items = [['arquivos-top', 'Laudos e receitas 📁', 'arquivos'], ['exames-top', 'Evolução dos exames 🧪', 'exames'], ['agenda-top', 'Consultas e vacinas 📅', 'agenda'], ['semana-top', 'Minha semana ✨', 'semana']];
   const ph = phone(root);
   const lab = css(el('div', 'abs pill', root, ''), { left: '50%', top: '1700px', background: C.cream, color: C.forest8, padding: '24px 42px', fontSize: '44px' });
   return (t) => {
