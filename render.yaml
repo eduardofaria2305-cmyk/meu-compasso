@@ -20,6 +20,16 @@ services:
         fromDatabase:
           name: meu-compasso-db
           property: connectionString
+      # Notificações push — gere com "npx web-push generate-vapid-keys"
+      # e preencha no painel do Render (Environment).
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        sync: false
+      - key: CRON_SECRET
+        generateValue: true
 
 databases:
   - name: meu-compasso-db

@@ -28,6 +28,8 @@ model User {
   trackPressure    Boolean   @default(true)
   trackGlucose     Boolean   @default(true)
   trackWeight      Boolean   @default(true)
+  // Notificações push: texto genérico na tela de bloqueio (sem nome de remédio/medição)
+  pushDiscreet     Boolean   @default(false)
   // Consentimento (LGPD art. 11 — dado sensível exige consentimento específico)
   consentVersion   String
   consentAt        DateTime
@@ -48,6 +50,8 @@ model User {
   goals             Goal[]
   routineTasks      RoutineTask[]
   routineChecks     RoutineCheck[]
+  pushSubscriptions PushSubscription[]
+  pushDeliveries    PushDelivery[]
 }
 
 model Session {
@@ -269,4 +273,32 @@ model PasswordReset {
   createdAt DateTime  @default(now())
 
   @@index([userId, createdAt])
+}
+
+/// Aparelho inscrito em notificações push (Web Push / VAPID). Uma linha por navegador/aparelho.
+model PushSubscription {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint   String    @unique
+  p256dh     String
+  auth       String
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+  lastSentAt DateTime?
+
+  @@index([userId])
+}
+
+/// Registro de lembretes já enviados por push: garante um único envio por lembrete,
+/// mesmo com reinícios do servidor ou mais de uma instância.
+model PushDelivery {
+  id     String   @id @default(cuid())
+  userId String
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key    String
+  sentAt DateTime @default(now())
+
+  @@unique([userId, key])
+  @@index([sentAt])
 }

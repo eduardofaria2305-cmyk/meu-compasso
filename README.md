@@ -93,13 +93,18 @@ Testes: `npm run test:e2e` (fluxos principais) e `npm run test:features` (versã
 
 ## 6. Lembretes e notificações
 
-Hoje: com o app aberto ou instalado em segundo plano (quando o sistema permite), `/api/lembretes` é consultado a cada minuto e a pessoa recebe aviso na tela e notificação do sistema (se autorizada) na hora da dose, da medição planejada e 1 h antes da consulta.
+Com o app aberto, `/api/lembretes` é consultado a cada minuto e a pessoa recebe aviso na tela na hora da dose, da medição planejada e 1 h antes da consulta.
 
-Próximo passo para notificar com o app **totalmente fechado**: Web Push (VAPID) — guardar `PushSubscription` por usuário e um agendador (cron) no servidor que envia as notificações. O service worker já trata o clique na notificação.
+**Com o app fechado (Web Push):** em *Rotina → Notificações*, a pessoa toca em "Ativar notificações"; o navegador cria uma inscrição (`PushSubscription`) guardada por aparelho. A cada minuto o servidor (`src/instrumentation.ts`) calcula os lembretes vencidos de todos os usuários inscritos (`src/lib/reminders.ts`) e envia via VAPID (`src/lib/push.ts`). Cada lembrete é registrado em `PushDelivery` antes do envio, então nunca chega em dobro — nem com várias instâncias. Inscrições expiradas (404/410) são removidas sozinhas.
+
+- **Modo discreto:** a notificação mostra só "Meu Compasso · Hora de um medicamento", sem nome de remédio, para quem divide a tela do celular.
+- **iPhone/iPad:** só funciona com o app instalado na tela de início (iOS 16.4+); a tela explica isso.
+- **Configuração:** `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e `VAPID_SUBJECT` (gere com `npx web-push generate-vapid-keys`). Sem elas o recurso fica desligado e a tela avisa.
+- **Servidor que "dorme"** (plano gratuito do Render): o agendador interno para junto. Use um plano que não dorme ou um cron externo chamando `POST /api/push/disparar` com `Authorization: Bearer $CRON_SECRET` a cada minuto (`PUSH_SCHEDULER=off` desliga o interno).
 
 ## 7. Roadmap sugerido
-1. Web Push com app fechado.
-2. Recuperação de senha por e-mail e verificação de e-mail; MFA opcional.
+1. Verificação de e-mail; MFA opcional.
+2. Notificações push também para exames e vacinas que vencem.
 3. Criptografia de arquivos em repouso / bucket privado.
 4. Compartilhamento temporário do relatório com o médico (link com expiração e consentimento).
 5. Integração com aparelhos (Bluetooth/Health Connect/Apple Saúde).

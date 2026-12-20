@@ -26,7 +26,7 @@ const SAMPLE: CompassData = {
 
 const FEATURES = [
   { icon: HeartPulse, title: "Pressão, glicemia e peso", text: "Registre em segundos, com números grandes e campos claros. Veja a evolução em gráficos fáceis de ler." },
-  { icon: Pill, title: "Medicamentos e lembretes", text: "Cadastre horários e marque cada dose com um toque. O app avisa quando chega a hora." },
+  { icon: Pill, title: "Medicamentos e lembretes", text: "Cadastre horários e marque cada dose com um toque. O app avisa quando chega a hora, mesmo fechado." },
   { icon: FlaskConical, title: "Exames organizados", text: "Guarde resultados e laudos em PDF ou foto, e acompanhe colesterol, HbA1c e outros ao longo do tempo." },
   { icon: CalendarDays, title: "Consultas e vacinas", text: "Uma agenda simples para não esquecer retornos, exames marcados e vacinas." },
   { icon: FileText, title: "Relatório para o médico", text: "Um PDF organizado, com gráficos e tabelas do período que você escolher, pronto para levar à consulta." },

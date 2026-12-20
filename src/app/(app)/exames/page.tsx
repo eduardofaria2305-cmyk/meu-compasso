@@ -40,7 +40,7 @@ export default async function ExamsPage() {
             const nums = rs.filter((r) => r.value != null).map((r) => r.value!).reverse();
             const outside = last.value != null && ((last.refMin != null && last.value < last.refMin) || (last.refMax != null && last.value > last.refMax));
             return (
-              <Link key={name} href={`/exames/${encodeURIComponent(name)}`} className="card flex items-center gap-4 p-5 transition hover:border-sage-300">
+              <Link key={name} href={`/exames/${encodeURIComponent(name)}`} className="card flex min-w-0 items-center gap-4 p-5 transition hover:border-sage-300">
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-bold">{name}<DemoBadge show={last.isDemo} /></p>
                   <p className="mt-1 font-display text-2xl tracking-tight">
@@ -52,7 +52,7 @@ export default async function ExamsPage() {
                   </p>
                   {outside && <div className="mt-1.5"><Badge tone="amber">Fora da referência do laudo</Badge></div>}
                 </div>
-                {nums.length > 1 && <div className="w-28"><Sparkline values={nums} /></div>}
+                {nums.length > 1 && <div className="w-24 shrink-0 sm:w-28"><Sparkline values={nums} /></div>}
               </Link>
             );
           })}
