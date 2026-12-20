@@ -20,17 +20,31 @@ lines = json.load(open(os.path.join(here, 'narr', f'{v}.json')))
 SR = 44100; GAP = 0.18; TAIL = 1.2
 
 clips = []
-with tempfile.TemporaryDirectory() as td:
-    for i, (_, text) in enumerate(lines):
-        f = os.path.join(td, f'{i}.wav')
-        subprocess.run([sys.executable, '-m', 'piper', '-m', model, '-f', f, '--length-scale', LS, '--sentence-silence', '0.15'],
-                       input=text.encode(), check=True, capture_output=True)
-        sr, x = wavfile.read(f); x = x.astype(np.float64) / 32768
-        if x.ndim > 1: x = x.mean(1)
-        if sr != SR: x = resample_poly(x, SR, sr)
-        idx = np.where(np.abs(x) > 0.01)[0]
-        if len(idx): x = x[max(0, idx[0] - 300): idx[-1] + 1500]
+EXT = os.environ.get('NARR_AUDIO')  # áudio pronto (ex.: ElevenLabs) + NARR_SEGS: [[início, fim], ...] por fala
+if EXT:
+    segs = json.load(open(os.environ['NARR_SEGS']))
+    assert len(segs) == len(lines), f'{len(segs)} cortes para {len(lines)} falas'
+    raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', EXT, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    full = np.frombuffer(raw, np.float32).astype(np.float64)
+    for i, (a, b) in enumerate(segs):
+        nxt = segs[i + 1][0] if i + 1 < len(segs) else len(full) / SR
+        prev_b = segs[i - 1][1] if i else 0.0
+        a0 = max(0, prev_b + 0.04, a - 0.25); b0 = min(nxt - 0.12, b + 0.18)
+        x = full[int(a0 * SR):int(b0 * SR)].copy()
+        f = int(0.015 * SR); x[:f] *= np.linspace(0, 1, f); x[-f:] *= np.linspace(1, 0, f)
         clips.append(x)
+else:
+  with tempfile.TemporaryDirectory() as td:
+      for i, (_, text) in enumerate(lines):
+          f = os.path.join(td, f'{i}.wav')
+          subprocess.run([sys.executable, '-m', 'piper', '-m', model, '-f', f, '--length-scale', LS, '--sentence-silence', '0.15'],
+                         input=text.encode(), check=True, capture_output=True)
+          sr, x = wavfile.read(f); x = x.astype(np.float64) / 32768
+          if x.ndim > 1: x = x.mean(1)
+          if sr != SR: x = resample_poly(x, SR, sr)
+          idx = np.where(np.abs(x) > 0.01)[0]
+          if len(idx): x = x[max(0, idx[0] - 300): idx[-1] + 1500]
+          clips.append(x)
 
 # nós da dobra: (t_original, t_final)
 knots = [(0.0, 0.0)]; placed = []; prev_end = -GAP
@@ -50,9 +64,9 @@ buf = np.zeros(int(SR * (end + 1)))
 for tau, x, _ in placed:
     i0 = int(tau * SR); buf[i0:i0 + len(x)] += x
 vv = sosfilt(butter(2, 90, 'high', fs=SR, output='sos'), buf)
-vv = vv + 0.25 * sosfilt(butter(2, [2500, 5000], 'band', fs=SR, output='sos'), vv)
+vv = vv + (0.0 if EXT else 0.25) * sosfilt(butter(2, [2500, 5000], 'band', fs=SR, output='sos'), vv)
 pk = np.max(np.abs(vv)) or 1
-vv = np.tanh(vv / pk * 1.6) / np.tanh(1.6) * 0.9
+vv = (vv / pk * 0.9) if EXT else np.tanh(vv / pk * 1.6) / np.tanh(1.6) * 0.9
 vv = vv[:int(SR * end)]
 os.makedirs(os.path.join(here, 'narr'), exist_ok=True)
 wavfile.write(os.path.join(here, 'narr', f'{v}.wav'), SR, (vv * 32767).astype(np.int16))

@@ -5,8 +5,8 @@ Todos mostram **telas reais do app** (com dados de exemplo), usam a identidade v
 
 | Arquivo | Duração | Ideia | Melhor para |
 |---|---|---|---|
-| `01-apresentacao.mp4` | 35 s | Gancho "Qual foi a sua pressão na terça passada?" → marca → tour pelas funções → CTA | Primeiro post, anúncio principal, vídeo fixado |
-| `02-dia-de-consulta.mp4` | 27 s | Conversa no consultório ("acho que normal? 😅") → "Agora imagine chegar assim:" → acompanhamento + PDF → médico elogia | Dor real do público; ótimo para anúncio |
+| `01-apresentacao.mp4` | 38 s | Gancho "Qual foi a sua pressão na terça passada?" → marca → tour pelas funções → CTA | Primeiro post, anúncio principal, vídeo fixado |
+| `02-dia-de-consulta.mp4` | 28 s | Conversa no consultório ("acho que normal? 😅") → "Agora imagine chegar assim:" → acompanhamento + PDF → médico elogia | Dor real do público; ótimo para anúncio |
 | `03-cinco-coisas.mp4` | 29 s | Lista "5 coisas que o Meu Compasso faz por você" com barra de progresso | Engajamento, salvamentos e comentários |
 
 A pasta `sem-narracao/` tem as mesmas versões só com música: use-as quando quiser pôr um **áudio em alta** do Instagram/TikTok por cima.
@@ -16,7 +16,8 @@ A pasta `sem-narracao/` tem as mesmas versões só com música: use-as quando qu
 - **02:** "Dia de consulta. · A médica pergunta da sua pressão, e você não lembra. · Conhece essa cena? · Agora imagine chegar assim. · Pressão, glicemia, peso e remédios, lado a lado. · Com um toque, tudo vira um PDF. · Com gráficos, remédios e tabelas. · Sua médica agradece. · Leve seus dados para a consulta. Teste grátis, link na bio!"
 - **03:** "Cinco coisas que o Meu Compasso faz por você! · Um: registra pressão, glicemia e peso. · Dois: lembra dos seus remédios. · Três: organiza exames, consultas e vacinas. · Quatro: mede seus hábitos de autocuidado. · Cinco: gera um relatório para o médico. · Qual dessas você mais precisa? Comenta aí! Teste grátis, link na bio."
 
-A voz é sintética (voz neural **"cadu"** do projeto Piper, licença aberta). Se preferir uma **voz humana** (sua, ou de um locutor), grave as falas acima e substitua o arquivo `narr/vX.wav`. Os tempos se ajustam sozinhos ao refazer o vídeo.
+A narração é da voz **"Welliton – Warm & Deep Narrator"** do **ElevenLabs** (modelo eleven_v4), gerada na conta da empresa no plano Starter, que permite uso comercial. Os áudios originais estão em `video-engine/narr/welliton-vX.mp3`, e os pontos de corte de cada fala em `welliton-vX.segs.json`.
+Versões anteriores com vozes gratuitas (Piper) ficaram em `voz-jeff/`; as amostras de voz estão em `amostras-voz/`.
 
 Também há uma **capa** (`capa-0X.jpg`) para cada vídeo.
 
@@ -84,7 +85,9 @@ Os vídeos são **gerados por código** em `marketing/video-engine/`. Para alter
 2. `node marketing/video-engine/capture.js marketing/video-engine/shots` captura as telas reais (cria uma conta de demonstração com dados de exemplo). Depois rode `python3 marketing/video-engine/prepare.py` para gerar os recortes e o `manifest.js`.
 3. Edite o roteiro (`v1.js`, `v2.js`, `v3.js`). Cada cena é `scene(início, fim, ...)` com textos e animações.
 4. Narração (opcional): edite `narr/v1.json` (cada fala tem o instante da cena em que entra) e rode
-   `python3 narrate.py v1 pt_BR-cadu-medium.onnx 34` (voz em huggingface.co/rhasspy/piper-voices, `pip install piper-tts`).
+   - Com um áudio pronto (ElevenLabs ou gravação humana): gere o texto inteiro do vídeo com "..." entre as falas, anote o início e o fim de cada fala num arquivo `[[início, fim], ...]` e rode
+     `NARR_AUDIO=narr/welliton-v1.mp3 NARR_SEGS=narr/welliton-v1.segs.json python3 narrate.py v1 - 34`
+   - Ou com voz gratuita offline: `python3 narrate.py v1 pt_BR-cadu-medium.onnx 34` (huggingface.co/rhasspy/piper-voices, `pip install piper-tts`).
    Isso gera `narr/v1.wav` e `narr/v1.warp.js`: onde a fala precisa de mais tempo, a animação desacelera suavemente.
 5. Renderize: `node render.js v1 video out.mp4` → `python3 audio.py v1.sfx.json trilha.wav narr/v1.wav` → junte com ffmpeg:
    `ffmpeg -i out.mp4 -i trilha.wav -c:v copy -c:a aac -shortest final.mp4`
